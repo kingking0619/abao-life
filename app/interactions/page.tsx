@@ -5,6 +5,8 @@ import {
   useState,
 } from "react";
 
+import Link from "next/link";
+
 import BottomNav from "@/components/BottomNav";
 import { useUser } from "@/components/UserContext";
 
@@ -92,7 +94,6 @@ export default function InteractionsPage() {
     useState(true);
 
 
-  // 是否展開「更新清單」
   const [
     showCreate,
     setShowCreate,
@@ -130,6 +131,18 @@ export default function InteractionsPage() {
 
 
   // =========================
+  // 最新一份清單
+  // API 回傳順序為 舊 → 新
+  // =========================
+
+  const latestUpdate =
+    updates.length > 0
+      ? updates[updates.length - 1]
+      : null;
+
+
+
+  // =========================
   // 載入互動紀錄
   // =========================
 
@@ -155,9 +168,7 @@ export default function InteractionsPage() {
 
       if (!response.ok) {
 
-        console.error(
-          data
-        );
+        console.error(data);
 
         return;
 
@@ -275,23 +286,22 @@ export default function InteractionsPage() {
       }
 
 
-      // 清空輸入
+      // 清空輸入內容
       setNewList("");
 
 
-      // 發布後自動收起
+      // 發布成功後收起
       setShowCreate(false);
 
 
-      // 重新抓最新紀錄
+      // 重新載入
+      // 新版就會直接取代主畫面的舊版
       await loadUpdates();
 
 
     } catch (error) {
 
-      console.error(
-        error
-      );
+      console.error(error);
 
       alert(
         "建立清單失敗"
@@ -407,9 +417,7 @@ export default function InteractionsPage() {
 
     } catch (error) {
 
-      console.error(
-        error
-      );
+      console.error(error);
 
       alert(
         "回覆失敗"
@@ -436,23 +444,24 @@ export default function InteractionsPage() {
 
 
         {/* =====================
-            標題
+            頁首
         ===================== */}
 
         <div className="flex items-center justify-between gap-3">
 
 
-          <div>
+          <div className="min-w-0">
 
-            <h1 className="text-3xl font-bold">
+            <h1 className="whitespace-nowrap text-2xl font-bold">
 
               💬 回報
 
             </h1>
 
+
             <p className="mt-1 text-sm text-gray-400">
 
-              清單與回覆紀錄
+              最新清單與回覆
 
             </p>
 
@@ -460,36 +469,61 @@ export default function InteractionsPage() {
 
 
 
-          <button
-            type="button"
-            onClick={() =>
-              setShowCreate(
-                current =>
-                  !current
-              )
-            }
-            className={`
-              shrink-0
-              rounded-2xl
-              px-4
-              py-3
-              text-sm
-              font-bold
-              shadow
-              active:scale-95
-              ${
-                showCreate
-                  ? "bg-gray-200 text-gray-700"
-                  : "bg-black text-white"
+          <div className="flex shrink-0 items-center gap-2">
+
+
+            <Link
+              href="/interactions/history"
+              className="
+                rounded-2xl
+                bg-white
+                px-3
+                py-3
+                text-sm
+                font-bold
+                shadow
+                active:scale-95
+              "
+            >
+
+              🕘 履歷
+
+            </Link>
+
+
+
+            <button
+              type="button"
+              onClick={() =>
+                setShowCreate(
+                  current =>
+                    !current
+                )
               }
-            `}
-          >
+              className={`
+                rounded-2xl
+                px-3
+                py-3
+                text-sm
+                font-bold
+                shadow
+                active:scale-95
+                ${
+                  showCreate
+                    ? "bg-gray-200 text-gray-700"
+                    : "bg-black text-white"
+                }
+              `}
+            >
 
-            {showCreate
-              ? "收起"
-              : "＋ 更新清單"}
+              {showCreate
+                ? "收起"
+                : "＋ 更新"}
 
-          </button>
+            </button>
+
+
+          </div>
 
 
         </div>
@@ -515,6 +549,7 @@ export default function InteractionsPage() {
                   更新清單
 
                 </h2>
+
 
                 <p className="mt-1 text-xs text-gray-400">
 
@@ -560,9 +595,9 @@ export default function InteractionsPage() {
               rows={9}
               placeholder={`直接貼上整份清單，例如：
 
-8/25 17.吉伊卡哇補貨
-確認電影購票
-確認集運地址
+寶可夢
+吉伊卡哇
+確認集運
 整理買買`}
               className="
                 mt-4
@@ -612,13 +647,9 @@ export default function InteractionsPage() {
 
               <button
                 type="button"
-                onClick={() => {
-
-                  setShowCreate(
-                    false
-                  );
-
-                }}
+                onClick={() =>
+                  setShowCreate(false)
+                }
                 className="
                   rounded-2xl
                   bg-gray-100
@@ -644,18 +675,18 @@ export default function InteractionsPage() {
 
 
         {/* =====================
-            紀錄
+            最新清單
         ===================== */}
 
         {loading ? (
 
           <section className="mt-6 rounded-3xl bg-white p-5 text-gray-400 shadow">
 
-            載入互動紀錄中...
+            載入回報中...
 
           </section>
 
-        ) : updates.length === 0 ? (
+        ) : !latestUpdate ? (
 
           <section className="mt-6 rounded-3xl bg-white p-6 text-center shadow">
 
@@ -669,14 +700,14 @@ export default function InteractionsPage() {
 
             <p className="mt-3 font-bold">
 
-              還沒有回報紀錄
+              還沒有回報清單
 
             </p>
 
 
             <p className="mt-2 text-sm text-gray-400">
 
-              按右上角「＋ 更新清單」開始
+              按右上角「＋ 更新」建立第一份
 
             </p>
 
@@ -685,60 +716,95 @@ export default function InteractionsPage() {
 
         ) : (
 
-          <div className="mt-8 space-y-12">
+          <section className="mt-8">
 
 
-            {updates.map(
-              (
-                update,
-                updateIndex
-              ) => (
+            {/* =====================
+                最新清單時間
+            ===================== */}
 
-                <section
-                  key={
-                    update.id
-                  }
-                >
+            <div className="mb-5 flex items-center gap-3">
 
 
-                  {/* =====================
-                      每次更新的分隔
-                  ===================== */}
-
-                  <div className="mb-5">
+              <div className="h-px flex-1 bg-gray-300" />
 
 
-                    <div className="flex items-center gap-3">
+              <div className="shrink-0 text-center">
 
 
-                      <div className="h-px flex-1 bg-gray-300" />
+                <p className="text-xs font-bold text-gray-500">
+
+                  {formatTime(
+                    latestUpdate.created_at
+                  )}
+
+                  {" "}
+
+                  更新
+
+                </p>
 
 
-                      <div className="shrink-0 text-center">
+                <p className="mt-1 text-xs text-gray-400">
+
+                  {getIcon(
+                    latestUpdate.created_by
+                  )}
+
+                  {" "}
+
+                  {latestUpdate.created_by}
+
+                </p>
 
 
-                        <p className="text-xs font-bold text-gray-500">
-
-                          {formatTime(
-                            update.created_at
-                          )}
-
-                          {" "}
-
-                          更新
-
-                        </p>
+              </div>
 
 
-                        <p className="mt-1 text-xs text-gray-400">
+              <div className="h-px flex-1 bg-gray-300" />
+
+
+            </div>
+
+
+
+            {/* =====================
+                最新清單項目
+            ===================== */}
+
+            <div className="space-y-5">
+
+
+              {latestUpdate.interaction_items.map(
+                item => (
+
+                  <div
+                    key={
+                      item.id
+                    }
+                  >
+
+
+                    {/* 原始清單項目 */}
+
+                    <div className="rounded-3xl bg-[#fff5dc] p-4">
+
+
+                      <div className="flex items-start gap-2">
+
+
+                        <span className="shrink-0">
 
                           {getIcon(
-                            update.created_by
+                            latestUpdate.created_by
                           )}
 
-                          {" "}
+                        </span>
 
-                          {update.created_by}
+
+                        <p className="min-w-0 whitespace-pre-wrap break-words font-medium leading-6">
+
+                          {item.content}
 
                         </p>
 
@@ -746,262 +812,188 @@ export default function InteractionsPage() {
                       </div>
 
 
-                      <div className="h-px flex-1 bg-gray-300" />
-
-
                     </div>
 
 
-                    {updateIndex ===
-                      updates.length - 1 && (
 
-                      <p className="mt-2 text-center text-[11px] font-bold text-gray-400">
+                    {/* =====================
+                        回覆紀錄
+                    ===================== */}
 
-                        最新清單
+                    {item.interaction_replies.length > 0 && (
 
-                      </p>
-
-                    )}
+                      <div className="ml-6 mt-2 space-y-2">
 
 
-                  </div>
+                        {item.interaction_replies.map(
+                          reply => (
+
+                            <div
+                              key={
+                                reply.id
+                              }
+                              className="rounded-2xl bg-[#eef2f7] p-3"
+                            >
 
 
-
-                  {/* =====================
-                      清單項目
-                  ===================== */}
-
-                  <div className="space-y-5">
+                              <div className="flex items-center justify-between gap-3">
 
 
-                    {update.interaction_items.map(
-                      item => (
+                                <p className="text-xs font-bold text-gray-500">
 
-                        <div
-                          key={
-                            item.id
-                          }
-                        >
+                                  {getIcon(
+                                    reply.user_name
+                                  )}
 
+                                  {" "}
 
-                          {/* 原始清單 */}
+                                  {reply.user_name}
 
-                          <div className="rounded-3xl bg-[#fff5dc] p-4">
+                                </p>
 
 
-                            <div className="flex items-start gap-2">
+                                <p className="shrink-0 text-[11px] text-gray-400">
+
+                                  {formatTime(
+                                    reply.created_at
+                                  )}
+
+                                </p>
 
 
-                              <span className="shrink-0">
-
-                                {getIcon(
-                                  update.created_by
-                                )}
-
-                              </span>
+                              </div>
 
 
-                              <p className="min-w-0 whitespace-pre-wrap break-words font-medium leading-6">
+                              <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6">
 
-                                {item.content}
+                                {reply.content}
 
                               </p>
 
 
                             </div>
 
-
-                          </div>
-
-
-
-                          {/* =====================
-                              回覆紀錄
-                          ===================== */}
-
-                          {item.interaction_replies.length > 0 && (
-
-                            <div className="ml-6 mt-2 space-y-2">
+                          )
+                        )}
 
 
-                              {item.interaction_replies.map(
-                                reply => (
+                      </div>
 
-                                  <div
-                                    key={
-                                      reply.id
-                                    }
-                                    className="rounded-2xl bg-[#eef2f7] p-3"
-                                  >
-
-
-                                    <div className="flex items-center justify-between gap-3">
-
-
-                                      <p className="text-xs font-bold text-gray-500">
-
-                                        {getIcon(
-                                          reply.user_name
-                                        )}
-
-                                        {" "}
-
-                                        {reply.user_name}
-
-                                      </p>
-
-
-                                      <p className="shrink-0 text-[11px] text-gray-400">
-
-                                        {formatTime(
-                                          reply.created_at
-                                        )}
-
-                                      </p>
-
-
-                                    </div>
-
-
-                                    <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6">
-
-                                      {reply.content}
-
-                                    </p>
-
-
-                                  </div>
-
-                                )
-                              )}
-
-
-                            </div>
-
-                          )}
-
-
-
-                          {/* =====================
-                              回覆輸入
-                          ===================== */}
-
-                          {!userLoading &&
-                            currentUser && (
-
-                            <div className="ml-6 mt-2 flex gap-2">
-
-
-                              <input
-                                value={
-                                  replyTexts[
-                                    item.id
-                                  ] ?? ""
-                                }
-                                onChange={(e) =>
-                                  setReplyTexts(
-                                    current => ({
-                                      ...current,
-
-                                      [item.id]:
-                                        e.target.value,
-                                    })
-                                  )
-                                }
-                                onKeyDown={(e) => {
-
-                                  if (
-                                    e.key === "Enter" &&
-                                    !e.shiftKey
-                                  ) {
-
-                                    e.preventDefault();
-
-                                    sendReply(
-                                      item.id
-                                    );
-
-                                  }
-
-                                }}
-                                placeholder="回覆這一項..."
-                                className="
-                                  min-w-0
-                                  flex-1
-                                  rounded-2xl
-                                  bg-white
-                                  px-3
-                                  py-2
-                                  text-sm
-                                  shadow-sm
-                                  outline-none
-                                "
-                              />
-
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  sendReply(
-                                    item.id
-                                  )
-                                }
-                                disabled={
-                                  sendingReply ===
-                                    item.id ||
-                                  !replyTexts[
-                                    item.id
-                                  ]?.trim()
-                                }
-                                className="
-                                  shrink-0
-                                  rounded-2xl
-                                  bg-black
-                                  px-3
-                                  py-2
-                                  text-sm
-                                  font-bold
-                                  text-white
-                                  disabled:opacity-30
-                                "
-                              >
-
-                                {sendingReply ===
-                                item.id
-                                  ? "..."
-                                  : "送出"}
-
-                              </button>
-
-
-                            </div>
-
-                          )}
-
-
-
-                          {/* 項目分隔 */}
-
-                          <div className="mt-5 h-px bg-gray-200" />
-
-
-                        </div>
-
-                      )
                     )}
+
+
+
+                    {/* =====================
+                        回覆輸入
+                    ===================== */}
+
+                    {!userLoading &&
+                      currentUser && (
+
+                      <div className="ml-6 mt-2 flex gap-2">
+
+
+                        <input
+                          value={
+                            replyTexts[
+                              item.id
+                            ] ?? ""
+                          }
+                          onChange={(e) =>
+                            setReplyTexts(
+                              current => ({
+                                ...current,
+
+                                [item.id]:
+                                  e.target.value,
+                              })
+                            )
+                          }
+                          onKeyDown={(e) => {
+
+                            if (
+                              e.key === "Enter" &&
+                              !e.shiftKey
+                            ) {
+
+                              e.preventDefault();
+
+                              sendReply(
+                                item.id
+                              );
+
+                            }
+
+                          }}
+                          placeholder="回覆這一項..."
+                          className="
+                            min-w-0
+                            flex-1
+                            rounded-2xl
+                            bg-white
+                            px-3
+                            py-2
+                            text-sm
+                            shadow-sm
+                            outline-none
+                          "
+                        />
+
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            sendReply(
+                              item.id
+                            )
+                          }
+                          disabled={
+                            sendingReply ===
+                              item.id ||
+                            !replyTexts[
+                              item.id
+                            ]?.trim()
+                          }
+                          className="
+                            shrink-0
+                            rounded-2xl
+                            bg-black
+                            px-3
+                            py-2
+                            text-sm
+                            font-bold
+                            text-white
+                            disabled:opacity-30
+                          "
+                        >
+
+                          {sendingReply ===
+                          item.id
+                            ? "..."
+                            : "送出"}
+
+                        </button>
+
+
+                      </div>
+
+                    )}
+
+
+
+                    <div className="mt-5 h-px bg-gray-200" />
 
 
                   </div>
 
-
-                </section>
-
-              )
-            )}
+                )
+              )}
 
 
-          </div>
+            </div>
+
+
+          </section>
 
         )}
 
