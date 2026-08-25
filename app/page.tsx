@@ -259,66 +259,66 @@ export default async function HomePage(){
 
 
 
+       
+
         {/* 阿寶幣 */}
 
-        <section className="rounded-3xl bg-white p-5 shadow">
+<Link
+  href="/wallet"
+  className="
+    block
+    rounded-3xl
+    bg-white
+    p-5
+    shadow
+    transition
+    active:scale-[0.98]
+  "
+>
+
+  <div className="flex items-center justify-between">
+
+    <h2 className="text-xl font-bold">
+      🪙 阿寶幣
+    </h2>
+
+    <span className="text-sm text-gray-400">
+      查看錢包 →
+    </span>
+
+  </div>
 
 
-          <h2 className="text-xl font-bold">
+  <div className="mt-4 grid grid-cols-2 gap-3">
 
-            🪙 阿寶幣
+    <div className="rounded-2xl bg-[#fff5dc] p-4">
 
-          </h2>
+      <p>
+        👑 國王老師
+      </p>
 
+      <p className="mt-2 text-3xl font-bold">
+        {getBalance("國王老師")}
+      </p>
 
-
-          <div className="mt-4 grid grid-cols-2 gap-3">
-
-
-            <div className="rounded-2xl bg-[#fff5dc] p-4">
-
-              <p>
-                👑 國王老師
-              </p>
+    </div>
 
 
-              <p className="mt-2 text-3xl font-bold">
+    <div className="rounded-2xl bg-[#fff5dc] p-4">
 
-                {getBalance("國王老師")}
+      <p>
+        🧸 阿寶
+      </p>
 
-              </p>
+      <p className="mt-2 text-3xl font-bold">
+        {getBalance("阿寶")}
+      </p>
 
+    </div>
 
-            </div>
+  </div>
 
-
-
-
-
-
-            <div className="rounded-2xl bg-[#fff5dc] p-4">
-
-
-              <p>
-                🧸 阿寶
-              </p>
-
-
-              <p className="mt-2 text-3xl font-bold">
-
-                {getBalance("阿寶")}
-
-              </p>
-
-
-            </div>
-
-
-
-          </div>
-
-
-        </section>
+</Link>
 
 
 
@@ -527,54 +527,7 @@ export default async function HomePage(){
 
 
 
-        {/* 快速入口 */}
-
-        <section className="mt-5 grid grid-cols-2 gap-3">
-
-
-          <Link
-
-            href="/tasks/new"
-
-            className="
-            rounded-3xl
-            bg-black
-            p-4
-            text-center
-            font-bold
-            text-white
-            "
-
-          >
-
-            ＋ 新增任務
-
-          </Link>
-
-
-
-
-          <Link
-
-            href="/wallet"
-
-            className="
-            rounded-3xl
-            bg-white
-            p-4
-            text-center
-            font-bold
-            shadow
-            "
-
-          >
-
-            🪙 錢包
-
-          </Link>
-
-
-        </section>
+        
 
 
 

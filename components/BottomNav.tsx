@@ -20,17 +20,18 @@ export default function BottomNav() {
       </Link>
 
 
+      <Link href="/interactions">
+        <div className="flex flex-col items-center">
+          <span>💬</span>
+          <small>回報</small>
+        </div>
+      </Link>
+
+
       <Link href="/notes">
         <div className="flex flex-col items-center">
           <span>📝</span>
           <small>記事</small>
-        </div>
-      </Link>
-
-      <Link href="/wallet">
-        <div className="flex flex-col items-center">
-          <span>🪙</span>
-          <small>錢包</small>
         </div>
       </Link>
 
