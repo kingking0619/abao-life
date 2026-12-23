@@ -1,4 +1,5 @@
 "use client";
+import {saveList} from "@/lib/local-data";
 
 import {
   DndContext,
@@ -781,7 +782,7 @@ export default function SortableTaskList({
 
 
 
-    await fetch(
+    await saveList(
 
       "/api/tasks/order",
 

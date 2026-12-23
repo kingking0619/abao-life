@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 
 export default function WalletAdjust({
@@ -10,7 +9,6 @@ export default function WalletAdjust({
   user: string;
 }) {
 
-  const router = useRouter();
 
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
@@ -83,7 +81,7 @@ export default function WalletAdjust({
       setReason("");
       setOpen(false);
 
-      router.refresh();
+      window.dispatchEvent(new Event("abao:updated"));
 
 
     } catch (error) {

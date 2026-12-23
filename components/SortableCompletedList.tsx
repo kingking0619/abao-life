@@ -1,4 +1,5 @@
 "use client";
+import {saveList} from "@/lib/local-data";
 
 import {
   DndContext,
@@ -351,7 +352,7 @@ export default function SortableCompletedList({
     try{
 
       const response =
-        await fetch(
+        await saveList(
           "/api/completed-order",
           {
             method:"PATCH",

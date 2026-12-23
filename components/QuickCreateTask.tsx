@@ -158,7 +158,7 @@ export default function QuickCreateTask() {
 
 
       // 重新取得首頁 Server Component 資料
-      router.refresh();
+      window.dispatchEvent(new Event("abao:updated"));
 
 
 

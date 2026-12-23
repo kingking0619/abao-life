@@ -1,7 +1,9 @@
+"use client";
+import {useList, SyncLine, Waiting} from "@/components/LocalLists";
 import BottomNav from "@/components/BottomNav";
 import WalletAdjust from "@/components/WalletAdjust";
-import { supabase } from "@/lib/supabase";
-export const dynamic = "force-dynamic";
+
+
 
 function getUserIcon(name:string){
 
@@ -48,45 +50,10 @@ function getTypeLabel(type:string){
 }
 
 
-export default async function WalletPage() {
-
-
-  const [
-    { data: wallets, error: walletError, },
-    { data: transactions, error: transactionError, },
-  ] = await Promise.all([
-    supabase
-      .from("wallets")
-      .select("*")
-      .order("id", {
-        ascending:true,
-      }),
-    supabase
-      .from("wallet_transactions")
-      .select("*")
-      .order("created_at", {
-        ascending:false,
-      }),
-  ]);
-
-
-
-  if(walletError){
-    console.log(
-      "Wallet錯誤:",
-      walletError
-    );
-  }
-
-
-  if(transactionError){
-    console.log(
-      "交易紀錄錯誤:",
-      transactionError
-    );
-  }
-
-
+export default function WalletPage() {
+  const list=useList("wallet");
+  if (!list.data || list.failed) return <Waiting list={list}/>;
+  const { wallets, transactions } = list.data;
 
   const allTransactions =
     transactions ?? [];
@@ -99,6 +66,7 @@ export default async function WalletPage() {
 
 
       <div className="mx-auto max-w-md">
+        <SyncLine list={list}/>
 
 
         <h1 className="mb-6 text-3xl font-bold">
