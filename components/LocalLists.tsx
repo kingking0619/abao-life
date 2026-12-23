@@ -24,7 +24,14 @@ export function useList(page: Page) {
     const changed=()=>{void refresh(true)};
     wake();
     const timer=setInterval(()=>{
-      if (!document.hidden && navigator.onLine && !document.querySelector('input:focus,textarea:focus,[aria-pressed=true]')) wake();
+      if (!navigator.onLine) return;
+      if (document.hidden) {
+        // Android may suspend our timers. Always recheck on resume as well.
+        if (page!=='wallet' && page!=='shop' && /Android.+; wv\)/.test(navigator.userAgent)
+            && Date.now()-snapshot(user+'/'+page).time>=300000) void refresh(false);
+        return;
+      }
+      if (!document.querySelector('input:focus,textarea:focus,[aria-pressed=true]')) wake();
     },60000);
     window.addEventListener('online',wake);
     document.addEventListener('visibilitychange',wake);
@@ -48,12 +55,13 @@ export function useList(page: Page) {
       }
     };
     const id=setTimeout(()=>void warm(),1600);
-    return ()=>{stopped=true; clearTimeout(id)};
+    const repeat=setInterval(()=>void warm(),300000);
+    return ()=>{stopped=true; clearTimeout(id);clearInterval(repeat)};
   },[page,user,ready]);
   return {...state,refresh};
 }
 export function SyncLine({list}:{list:ReturnType<typeof useList>}) {
-  const time=list.time?new Date(list.time).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):'';
+  const time=list.time?new Date(list.time).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   const text=list.failed ? (list.data?'更新失敗，顯示上次資料':'目前無法取得資料') :
     !list.time && !list.failed?'正在讀取…':list.local && list.data?'本機資料 · 更新中':list.syncing?'同步中…':list.memoryOnly?'僅暫存於記憶體':'已同步';
   return <div className="mb-3 flex items-center justify-between text-xs text-stone-600">

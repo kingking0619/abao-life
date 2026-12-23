@@ -69,6 +69,9 @@ export function subscribe(key:string,fn:()=>void) {
   e.listeners.add(fn);
   return ()=>{
     e.listeners.delete(fn);
+    if (!e.listeners.size && key.endsWith('/home') && e.value.data) {
+      e.value={...e.value,local:true,data:{tasks:e.value.data.tasks}};
+    }
     if (!e.listeners.size && (key.endsWith('/wallet') || key.endsWith('/shop'))) {
       e.sequence++;
       e.job=undefined;
@@ -95,6 +98,7 @@ export function synchronize(user:string,page:Page,load:(p:Page, signal:AbortSign
   const timer=setTimeout(()=>controller.abort(),15000);
   update(e,{syncing:true,failed:false});
   let confirmed=false;
+  if (e.value.time && Date.now()-e.value.time>day) update(e,{data:undefined,time:0,local:true});
   if (!e.value.data && persistent(page)) {
     read(key).then(saved=>{
       if (!valid() || confirmed || !saved || Date.now()-saved.time>day || saved.time>Date.now()) return;
