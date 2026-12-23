@@ -16,64 +16,33 @@ function getIcon(name: string){
 
 
 
-function isToday(date:string){
-
-  const d = new Date(date);
-  const today = new Date();
-
-
-  return (
-
-    d.getFullYear() === today.getFullYear()
-    &&
-    d.getMonth() === today.getMonth()
-    &&
-    d.getDate() === today.getDate()
-
-  );
-
-}
-
-
-
-
-
-
 export default async function HomePage(){
 
 
 
-  const { data: tasks } = await supabase
+  const [
+    { data: tasks },
+    { data: wallets },
+  ] = await Promise.all([
+    supabase
 
-    .from("tasks")
+      .from("tasks")
 
-    .select(`
-      *,
-      task_comments(
-        content,
-        user_name,
-        created_at
-      )
-    `)
+      .select("id, title, status, assign_to, reward, task_comments(content)")
+      .in("status", ["等待核可", "已退回"])
 
-    .order(
-      "created_at",
-      {
-        ascending:false
-      }
-    );
+      .order(
+        "created_at",
+        {
+          ascending:false
+        }
+      ),
+    supabase
 
+      .from("wallets")
 
-
-
-
-
-
-  const { data: wallets } = await supabase
-
-    .from("wallets")
-
-    .select("*");
+      .select("user_name, balance"),
+  ]);
 
 
 
@@ -104,46 +73,6 @@ export default async function HomePage(){
     task => task.status === "已退回"
 
   );
-
-
-
-
-
-
-  const pendingTasks = allTasks.filter(
-
-    task =>
-      task.status === "待完成"
-      ||
-      task.status === "等待核可"
-
-  );
-
-
-
-
-
-
-  const completedTasks = allTasks.filter(
-
-    task => task.status === "已完成"
-
-  );
-
-
-
-
-
-
-  const todayTasks = allTasks.filter(
-
-    task =>
-      task.due_at
-      &&
-      isToday(task.due_at)
-
-  );
-
 
 
 

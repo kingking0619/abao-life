@@ -51,27 +51,23 @@ function getTypeLabel(type:string){
 export default async function WalletPage() {
 
 
-  const {
-    data: wallets,
-    error: walletError,
-  } = await supabase
-    .from("wallets")
-    .select("*")
-    .order("id", {
-      ascending:true,
-    });
-
-
-
-  const {
-    data: transactions,
-    error: transactionError,
-  } = await supabase
-    .from("wallet_transactions")
-    .select("*")
-    .order("created_at", {
-      ascending:false,
-    });
+  const [
+    { data: wallets, error: walletError, },
+    { data: transactions, error: transactionError, },
+  ] = await Promise.all([
+    supabase
+      .from("wallets")
+      .select("*")
+      .order("id", {
+        ascending:true,
+      }),
+    supabase
+      .from("wallet_transactions")
+      .select("*")
+      .order("created_at", {
+        ascending:false,
+      }),
+  ]);
 
 
 

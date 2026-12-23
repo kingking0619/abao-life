@@ -45,33 +45,30 @@ function getIcon(name:string){
 export default async function TasksPage(){
 
 
-  const {
-    data:tasks,
-    error,
-  } = await supabase
-    .from("tasks")
-    .select(`
-      *,
-      task_comments(
-        content,
-        user_name,
-        created_at
-      )
-    `)
-    .order("sort_order",{
-      ascending:true,
-    });
-
-
-  const {
-    data:chains,
-    error:chainError,
-  } = await supabase
-    .from("task_chains")
-    .select("*")
-    .order("created_at",{
-      ascending:false,
-    });
+  const [
+    { data:tasks, error, },
+    { data:chains, error:chainError, },
+  ] = await Promise.all([
+    supabase
+      .from("tasks")
+      .select(`
+        *,
+        task_comments(
+          content,
+          user_name,
+          created_at
+        )
+      `)
+      .order("sort_order",{
+        ascending:true,
+      }),
+    supabase
+      .from("task_chains")
+      .select("*")
+      .order("created_at",{
+        ascending:false,
+      }),
+  ]);
 
 
   if(error){

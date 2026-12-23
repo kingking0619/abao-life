@@ -1,22 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useUser } from "@/components/UserContext";
 
 export default function LoginPage() {
 
-  const router = useRouter();
-
-
-  function login(user: "國王老師" | "阿寶") {
-
-    localStorage.setItem("currentUser", user);
-
-    router.push("/");
-
-    router.refresh();
-
-  }
-
+  const { login } = useUser();
 
   return (
 
