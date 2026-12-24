@@ -65,7 +65,7 @@ export function SyncLine({list}:{list:ReturnType<typeof useList>}) {
   const text=list.failed ? (list.data?'更新失敗，顯示上次資料':'目前無法取得資料') :
     !list.time && !list.failed?'正在讀取…':list.local && list.data?'本機資料 · 更新中':list.syncing?'同步中…':list.memoryOnly?'僅暫存於記憶體':'已同步';
   return <div className="mb-3 flex items-center justify-between text-xs text-stone-600">
-    <span role="status">{text} {time}</span>
+    <span role="status">{text} {time}{list.failed && list.error ? `（${list.error}）` : ""}</span>
     <button type="button" className="rounded-full bg-white px-3 py-2 shadow-sm" disabled={list.syncing}
       onClick={()=>void list.refresh()}>{list.failed?'重試':'重新整理'}</button>
   </div>;
