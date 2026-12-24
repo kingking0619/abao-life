@@ -6,6 +6,7 @@ export type Snapshot = {
   time: number;
   syncing: boolean;
   failed: boolean;
+  error?: string;
   local: boolean;
   memoryOnly?: boolean;
 };
@@ -95,8 +96,8 @@ export function synchronize(user:string,page:Page,load:(p:Page, signal:AbortSign
   const seq=++e.sequence;
   const valid=()=>e.sequence===seq && localStorage.getItem('currentUser')===user;
   const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),15000);
-  update(e,{syncing:true,failed:false});
+  const timer=setTimeout(()=>controller.abort(),45000);
+  update(e,{syncing:true,failed:false,error:undefined});
   let confirmed=false;
   if (e.value.time && Date.now()-e.value.time>day) update(e,{data:undefined,time:0,local:true});
   if (!e.value.data && persistent(page)) {
@@ -120,8 +121,8 @@ export function synchronize(user:string,page:Page,load:(p:Page, signal:AbortSign
         const stored=page==='home'?{tasks:data.tasks}:data;
         save(key,stored,time,valid).catch(()=>{if(valid())update(e,{memoryOnly:true})});
       }
-    } catch {
-      if(valid()) update(e,{failed:true,local:true});
+    } catch (error) {
+      if(valid()) update(e,{failed:true,local:true,error:controller.signal.aborted?"連線逾時":error instanceof Error?error.message:"未知錯誤"});
     } finally {
       clearTimeout(timer);
       if(e.sequence===seq) {
