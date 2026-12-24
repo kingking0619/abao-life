@@ -1,42 +1,30 @@
-import { supabase } from "@/lib/supabase";
 import type { Page, Rows } from "./local-data";
 
-function rows(result:{data:any[] | null; error:unknown}) {
-  if (result.error || !Array.isArray(result.data)) throw new Error("查詢失敗");
-  return result.data;
-}
+export class ListError extends Error {}
+const required: Record<Page,string[]> = {
+  home:[], tasks:["tasks","chains"],notes:["notes"],wallet:["wallets","transactions"],
+  interactions:["updates"],shop:["items"]
+};
 
 export async function loadLists(page:Page,signal:AbortSignal): Promise<Rows> {
-  if (page==='interactions' || page==='shop') {
-    const response=await fetch(page==='shop'?'/api/shop-items':'/api/interactions',{cache:'no-store',signal});
-    if(!response.ok) throw new Error('讀取失敗');
-    const json=await response.json();
-    return page==='shop'?{items:json}:{updates:json.updates};
+  const path=page==="interactions"?"/api/interactions":
+    page==="shop"?"/api/shop-items":"/api/lists?page="+page;
+  for(let attempt=0;attempt<2;attempt++){
+    try {
+      const response=await fetch(path,{cache:"no-store",signal});
+      if (!response.ok) throw new ListError("伺服器讀取失敗（"+response.status+"）");
+      const json=await response.json();
+      const data=page==="shop"?{items:json}:json;
+      if(!data || !required[page].every(k=>Array.isArray(data[k])) ||
+        (page==="home" && !Array.isArray(data.tasks) && !Array.isArray(data.wallets))) {
+        throw new ListError("資料格式異常");
+      }
+      return data;
+    } catch(error) {
+      if(signal.aborted || !navigator.onLine || attempt===1) throw error;
+      await new Promise(resolve=>setTimeout(resolve,450));
+      if(signal.aborted) throw error;
+    }
   }
-  if (page==='notes') {
-    const notes=await supabase.from('notes').select('*')
-      .order('sort_order').order('created_at',{ascending:false}).abortSignal(signal);
-    return {notes:rows(notes)};
-  }
-  if (page==='tasks') {
-    const [tasks,chains]=await Promise.all([
-      supabase.from('tasks').select('*, task_comments(content,user_name,created_at)')
-        .order('sort_order').abortSignal(signal),
-      supabase.from('task_chains').select('*').order('created_at',{ascending:false}).abortSignal(signal)
-    ]);
-    return {tasks:rows(tasks),chains:rows(chains)};
-  }
-  if (page==='home') {
-    const [tasks,wallets]=await Promise.all([
-      supabase.from('tasks').select('id,title,status,assign_to,reward,task_comments(content)')
-        .in('status',['等待核可','已退回']).order('created_at',{ascending:false}).abortSignal(signal),
-      supabase.from('wallets').select('user_name,balance').abortSignal(signal)
-    ]);
-    return {tasks:rows(tasks),wallets:rows(wallets)};
-  }
-  const [wallets,transactions]=await Promise.all([
-    supabase.from('wallets').select('*').order('id').abortSignal(signal),
-    supabase.from('wallet_transactions').select('*').order('created_at',{ascending:false}).abortSignal(signal)
-  ]);
-  return {wallets:rows(wallets),transactions:rows(transactions)};
+  throw new ListError("請重新整理");
 }

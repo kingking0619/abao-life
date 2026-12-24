@@ -62,7 +62,7 @@ export default function HomePage() {
     );
 
 
-    return list.local || list.failed || list.syncing ? "…" : (wallet?.balance ?? 0);
+    return list.local || !wallets || list.syncing ? "…" : (wallet?.balance ?? "—");
 
   }
 
@@ -250,7 +250,7 @@ export default function HomePage() {
 
           {
 
-            waitingTasks.length === 0
+            !tasks ? <p className="text-stone-500">任務尚未載入</p> : waitingTasks.length === 0
 
             ?
 
@@ -349,7 +349,7 @@ export default function HomePage() {
 
           {
 
-            rejectedTasks.length === 0
+            !tasks ? <p className="text-stone-500">任務尚未載入</p> : rejectedTasks.length === 0
 
             ?
 

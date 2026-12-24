@@ -6,6 +6,7 @@ export type Snapshot = {
   time: number;
   syncing: boolean;
   failed: boolean;
+  reason?: string;
   local: boolean;
   memoryOnly?: boolean;
 };
@@ -69,7 +70,7 @@ export function subscribe(key:string,fn:()=>void) {
   e.listeners.add(fn);
   return ()=>{
     e.listeners.delete(fn);
-    if (!e.listeners.size && key.endsWith('/home') && e.value.data) {
+    if (!e.listeners.size && key.endsWith('/home') && e.value.data?.tasks) {
       e.value={...e.value,local:true,data:{tasks:e.value.data.tasks}};
     }
     if (!e.listeners.size && (key.endsWith('/wallet') || key.endsWith('/shop'))) {
@@ -96,7 +97,7 @@ export function synchronize(user:string,page:Page,load:(p:Page, signal:AbortSign
   const valid=()=>e.sequence===seq && localStorage.getItem('currentUser')===user;
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),15000);
-  update(e,{syncing:true,failed:false});
+  update(e,{syncing:true,failed:false,reason:undefined});
   let confirmed=false;
   if (e.value.time && Date.now()-e.value.time>day) update(e,{data:undefined,time:0,local:true});
   if (!e.value.data && persistent(page)) {
@@ -113,15 +114,25 @@ export function synchronize(user:string,page:Page,load:(p:Page, signal:AbortSign
       if (!valid() || controller.signal.aborted) throw new Error('obsolete');
       if (!Object.values(data).every(Array.isArray)) throw new Error('invalid rows');
       confirmed=true;
+      const partial=page==='home' && (!data.tasks || !data.wallets);
+      if (partial && !data.tasks && e.value.data?.tasks) {
+        update(e,{data:{tasks:e.value.data.tasks,wallets:data.wallets},failed:true,
+          local:false,reason:"任務更新失敗，顯示上次任務"});
+        return;
+      }
       const time=Date.now();
       const same=e.value.data && JSON.stringify(data)===JSON.stringify(e.value.data);
-      update(e,{time,data:same?e.value.data:data,failed:false,local:false});
-      if (persistent(page)) {
+      update(e,{time,data:same?e.value.data:data,failed:partial,local:false,
+        reason:partial?(data.tasks?"餘額暫時無法更新":"任務暫時無法更新"):undefined});
+      if (persistent(page) && (page!=="home" || data.tasks)) {
         const stored=page==='home'?{tasks:data.tasks}:data;
         save(key,stored,time,valid).catch(()=>{if(valid())update(e,{memoryOnly:true})});
       }
-    } catch {
-      if(valid()) update(e,{failed:true,local:true});
+    } catch (error) {
+      const reason=!navigator.onLine?"目前離線":controller.signal.aborted?"連線逾時":
+        error instanceof Error && /^伺服器讀取失敗（[0-9]{3}）$/.test(error.message)?error.message:
+        error instanceof SyntaxError?"收到的資料格式錯誤":"無法連線至網站";
+      if(valid()) update(e,{failed:true,local:true,reason});
     } finally {
       clearTimeout(timer);
       if(e.sequence===seq) {
