@@ -1,12 +1,10 @@
-"use client";
-import {useList, SyncLine, Waiting} from "@/components/LocalLists";
 import UserSwitcher from "@/components/UserSwitcher";
 import QuickCreateTask from "@/components/QuickCreateTask";
 import Link from "next/link";
 import BottomNav from "@/components/BottomNav";
-
-
-
+import { supabase } from "@/lib/supabase";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 function getIcon(name: string){
 
@@ -18,10 +16,39 @@ function getIcon(name: string){
 
 
 
-export default function HomePage() {
-  const list=useList("home");
-  if (!list.data) return <Waiting list={list}/>;
-  const { tasks, wallets } = list.data;
+export default async function HomePage(){
+
+
+
+  const [
+    { data: tasks },
+    { data: wallets },
+  ] = await Promise.all([
+    supabase
+
+      .from("tasks")
+
+      .select("id, title, status, assign_to, reward, task_comments(content)")
+      .in("status", ["等待核可", "已退回"])
+
+      .order(
+        "created_at",
+        {
+          ascending:false
+        }
+      ),
+    supabase
+
+      .from("wallets")
+
+      .select("user_name, balance"),
+  ]);
+
+
+
+
+
+
 
   const allTasks = tasks ?? [];
 
@@ -62,7 +89,7 @@ export default function HomePage() {
     );
 
 
-    return list.local || list.failed || list.syncing ? "…" : (wallet?.balance ?? 0);
+    return wallet?.balance ?? 0;
 
   }
 
@@ -111,7 +138,6 @@ export default function HomePage() {
 
 
       <div className="mx-auto max-w-md">
-        <SyncLine list={list}/>
 
 
 

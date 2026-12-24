@@ -1,7 +1,9 @@
 "use client";
-import {useList, SyncLine, Waiting} from "@/components/LocalLists";
 
-
+import {
+  useEffect,
+  useState,
+} from "react";
 
 import Link from "next/link";
 
@@ -18,17 +20,76 @@ export default function ShopPage() {
   } = useUser();
 
 
-  const list=useList("shop");
-  if (!list.data || list.failed) return <Waiting list={list}/>;
-  const items=list.data.items;
-  const loadingItems=false;
+  const [
+    items,
+    setItems,
+  ] = useState<any[]>([]);
+
+  const [
+    loadingItems,
+    setLoadingItems,
+  ] = useState(true);
+
+
+
+  useEffect(() => {
+
+    async function loadItems() {
+
+      try {
+
+        const res =
+          await fetch(
+            "/api/shop-items"
+          );
+
+
+        const data =
+          await res.json();
+
+
+        if (
+          Array.isArray(data)
+        ) {
+
+          setItems(data);
+
+        } else {
+
+          setItems([]);
+
+        }
+
+      } catch (error) {
+
+        console.error(
+          "載入商城失敗:",
+          error
+        );
+
+      } finally {
+
+        setLoadingItems(
+          false
+        );
+
+      }
+
+    }
+
+
+    loadItems();
+
+  }, []);
+
+
+
   return (
 
     <main className="min-h-screen bg-[#fffaf2] p-5 pb-28 text-gray-800">
 
 
       <div className="mx-auto max-w-md">
-        <SyncLine list={list}/>
 
 
         {/* 標題 */}

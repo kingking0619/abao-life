@@ -1,17 +1,39 @@
-"use client";
-import {useList, SyncLine, Waiting} from "@/components/LocalLists";
 import Link from "next/link";
 
 import BottomNav from "@/components/BottomNav";
 import SortableNoteList from "@/components/SortableNoteList";
 
+import { supabase } from "@/lib/supabase";
+export const dynamic = "force-dynamic";
+
+export default async function NotesPage() {
+
+
+  const {
+    data:notes,
+    error,
+  } = await supabase
+    .from("notes")
+    .select("*")
+    .order("sort_order", {
+      ascending:true,
+    })
+    .order("created_at", {
+      ascending:false,
+    });
 
 
 
-export default function NotesPage() {
-  const list=useList("notes");
-  if (!list.data) return <Waiting list={list}/>;
-  const { notes } = list.data;
+  if(error){
+
+    console.error(
+      "載入記事失敗:",
+      error
+    );
+
+  }
+
+
 
   const allNotes =
     notes ?? [];
@@ -32,7 +54,6 @@ export default function NotesPage() {
 
 
       <div className="mx-auto max-w-md">
-        <SyncLine list={list}/>
 
 
         {/* 標題 */}

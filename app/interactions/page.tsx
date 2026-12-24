@@ -1,8 +1,7 @@
 "use client";
-import {useList, SyncLine, Waiting} from "@/components/LocalLists";
 
 import {
-
+  useEffect,
   useState,
 } from "react";
 
@@ -81,10 +80,19 @@ export default function InteractionsPage() {
   } = useUser();
 
 
-  const list=useList("interactions");
-  const updates:Update[]=list.data?.updates ?? [];
-  const loading=!list.data;
-  const loadUpdates=list.refresh;
+  const [
+    updates,
+    setUpdates,
+  ] =
+    useState<Update[]>([]);
+
+
+  const [
+    loading,
+    setLoading,
+  ] =
+    useState(true);
+
 
   const [
     showCreate,
@@ -136,6 +144,69 @@ export default function InteractionsPage() {
 
   // =========================
   // 載入互動紀錄
+  // =========================
+
+  async function loadUpdates() {
+
+    setLoading(true);
+
+
+    try {
+
+      const response =
+        await fetch(
+          "/api/interactions",
+          {
+            cache: "no-store",
+          }
+        );
+
+
+      const data =
+        await response.json();
+
+
+      if (!response.ok) {
+
+        console.error(data);
+
+        return;
+
+      }
+
+
+      setUpdates(
+        data.updates ?? []
+      );
+
+
+    } catch (error) {
+
+      console.error(
+        "載入互動清單失敗:",
+        error
+      );
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
+  }
+
+
+
+  useEffect(() => {
+
+    loadUpdates();
+
+  }, []);
+
+
+
+  // =========================
+  // 發布新清單
   // =========================
 
   async function createList() {
@@ -364,14 +435,12 @@ export default function InteractionsPage() {
 
 
 
-  if (!list.data) return <Waiting list={list}/>;
   return (
 
     <main className="min-h-screen bg-[#fffaf2] p-5 pb-32 text-gray-800">
 
 
       <div className="mx-auto max-w-md">
-        <SyncLine list={list}/>
 
 
         {/* =====================

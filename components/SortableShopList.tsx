@@ -1,5 +1,4 @@
 "use client";
-import {saveList} from "@/lib/local-data";
 
 import {
   DndContext,
@@ -408,7 +407,7 @@ export default function SortableShopList({
     try {
 
       const response =
-        await saveList(
+        await fetch(
           "/api/shop-items/order",
           {
             method: "PATCH",

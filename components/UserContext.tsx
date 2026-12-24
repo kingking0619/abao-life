@@ -1,5 +1,4 @@
 "use client";
-import {forget} from "@/lib/local-data";
 
 import {
   createContext,
@@ -72,7 +71,6 @@ export function UserProvider({
 
   function login(user: UserName) {
 
-    if (user !== currentUser) forget();
     localStorage.setItem(
       "currentUser",
       user
@@ -86,7 +84,6 @@ export function UserProvider({
 
   function logout() {
 
-    forget();
     localStorage.removeItem(
       "currentUser"
     );
@@ -99,7 +96,6 @@ export function UserProvider({
 
   function switchUser(user: UserName) {
 
-    if (user !== currentUser) forget();
     localStorage.setItem(
       "currentUser",
       user

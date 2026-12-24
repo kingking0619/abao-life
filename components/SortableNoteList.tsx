@@ -1,5 +1,4 @@
 "use client";
-import {saveList} from "@/lib/local-data";
 
 import {
   DndContext,
@@ -289,7 +288,7 @@ export default function SortableNoteList({
     try {
 
       const response =
-        await saveList(
+        await fetch(
           "/api/notes/order",
           {
             method:"PATCH",
@@ -421,7 +420,7 @@ export default function SortableNoteList({
     try {
 
       const response =
-        await saveList(
+        await fetch(
           `/api/notes/${note.id}/pin`,
           {
             method:"PATCH",
