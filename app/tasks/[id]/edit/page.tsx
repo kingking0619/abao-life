@@ -1,4 +1,5 @@
 "use client";
+import {PersonPicker} from "@/components/PersonPicker";
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -22,7 +23,7 @@ export default function EditTaskPage() {
 
   const [description, setDescription] = useState("");
 
-  const [person, setPerson] = useState("阿寶");
+  const [person, setPerson] = useState<"阿寶"|"國王老師">("阿寶");
 
   const [reward, setReward] = useState("20");
 
@@ -279,33 +280,7 @@ export default function EditTaskPage() {
           </label>
 
 
-          <select
-
-            className="mt-2 w-full rounded-2xl bg-gray-100 p-3"
-
-            value={person}
-
-            onChange={
-              e=>setPerson(e.target.value)
-            }
-
-          >
-
-            <option value="阿寶">
-
-              🧸 阿寶
-
-            </option>
-
-
-            <option value="國王老師">
-
-              👑 國王老師
-
-            </option>
-
-
-          </select>
+          <PersonPicker value={person} onPick={setPerson}/>
 
 
 

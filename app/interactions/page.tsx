@@ -1,7 +1,7 @@
 "use client";
 import {Portrait} from "@/components/Portrait";
 import Link from 'next/link';
-import {useEffect,useState} from 'react';
+import {useEffect,useState,useLayoutEffect,useRef} from 'react';
 import {DndContext,closestCenter,PointerSensor,KeyboardSensor,useSensor,useSensors} from '@dnd-kit/core';
 import {SortableContext,arrayMove,useSortable,sortableKeyboardCoordinates,verticalListSortingStrategy} from '@dnd-kit/sortable';
 import {CSS} from '@dnd-kit/utilities';
@@ -16,6 +16,20 @@ function Chat({item,user}:{item:Item;user:User}){
   </div>);
 }
 function Card({item,user,busy,draft,write,run}:{item:Item;user:User;busy:boolean;draft:string;write:(s:string)=>void;run:(a:unknown)=>Promise<boolean>}){
+  const replyBox=useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(()=>{
+    const box=replyBox.current;
+    if(!box || window.CSS?.supports('field-sizing','content')) return;
+    function resize(){
+      if(!box) return;
+      box.style.height='auto';
+      if(box.value)box.style.height=(box.scrollHeight+2)+'px';
+    }
+    resize();
+    if(!draft)return;
+    window.addEventListener('resize',resize);
+    return ()=>window.removeEventListener('resize',resize);
+  },[draft]);
   const {attributes,listeners,setNodeRef,transform,transition,isDragging}=useSortable({id:item.id,disabled:busy});
   return <article className="panel" ref={setNodeRef} style={{transform:CSS.Transform.toString(transform),transition,position:'relative',zIndex:isDragging?30:undefined}}>
     <div className="line">
@@ -32,7 +46,7 @@ function Card({item,user,busy,draft,write,run}:{item:Item;user:User;busy:boolean
       }}>完成</button>
     </div>
     <Chat item={item} user={user}/>
-    <textarea rows={2} maxLength={4000} disabled={busy} placeholder="輸入回覆，最後一起送出" aria-label={'回覆 '+item.title} value={draft} onChange={e=>write(e.target.value)}/>
+    <textarea ref={replyBox} className="reply-box" rows={1} maxLength={4000} disabled={busy} placeholder="輸入回覆…" aria-label={'回覆 '+item.title} value={draft} onChange={e=>write(e.target.value)}/>
   </article>;
 }
 
@@ -66,7 +80,7 @@ function Board({ctl}:{ctl:ReturnType<typeof useBook<Reports>>}){
     tell('已複製 '+active.length+' 條回報');
   }
   return <>
-    <div className="line"><h2>待處理 · {active.length}</h2>
+    <div className="line report-actions"><h2>待處理 · {active.length}</h2>
       <button className="compact" disabled={busy} onClick={()=>{setReplaceRev(ctl.rev);show(!creating)}}>{creating?'收起':'＋ 發布新清單'}</button></div>
     {creating&&<section className="panel"><h2>發布新清單</h2>
       <textarea placeholder="一行一個主題" rows={6} maxLength={40000} value={content} disabled={busy} onChange={e=>type(e.target.value)}/>

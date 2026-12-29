@@ -37,3 +37,15 @@
 .duo .modes button{flex:1;font-size:14px;padding:10px 2px}
 .duo .wrap .compact{font-size:12px;padding:7px 9px}
 .duo .wrap p{margin:7px 0}
+
+.duo .report-actions{margin-top:14px;flex-wrap:wrap}
+.duo .wrap textarea.reply-box{
+  field-sizing:content;
+  min-height:38px;
+  line-height:22px;
+  padding:7px 9px;
+  margin:8px 0 0;
+  resize:none;
+  overflow-y:hidden;
+  overflow-wrap:anywhere;
+}

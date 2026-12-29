@@ -1,4 +1,5 @@
 "use client";
+import {PersonPicker} from "@/components/PersonPicker";
 import {Portrait} from "@/components/Portrait";
 
 import { useEffect, useState } from "react";
@@ -276,59 +277,7 @@ export default function QuickCreateTask() {
         </p>
 
 
-        <div className="mt-2 grid grid-cols-2 gap-2">
-
-
-          <button
-            type="button"
-
-            onClick={() =>
-              setAssignTo("國王老師")
-            }
-
-            className={`
-              rounded-2xl
-              p-3
-              font-bold
-              ${
-                assignTo === "國王老師"
-                  ? "bg-black text-white"
-                  : "bg-gray-100"
-              }
-            `}
-          >
-
-            <Portrait name="國王老師"/> 國王老師
-
-          </button>
-
-
-
-          <button
-            type="button"
-
-            onClick={() =>
-              setAssignTo("阿寶")
-            }
-
-            className={`
-              rounded-2xl
-              p-3
-              font-bold
-              ${
-                assignTo === "阿寶"
-                  ? "bg-black text-white"
-                  : "bg-gray-100"
-              }
-            `}
-          >
-
-            <Portrait name="阿寶"/> 阿寶
-
-          </button>
-
-
-        </div>
+        <PersonPicker value={assignTo} onPick={setAssignTo}/>
 
       </div>
 

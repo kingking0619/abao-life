@@ -47,33 +47,11 @@ export default function UserSwitcher() {
         switchUser(nextUser)
       }
 
-      className="
-        rounded-2xl
-        bg-white
-        px-3
-        py-2
-        text-sm
-        font-bold
-        shadow
-        active:scale-95
-      "
-
+      className="flex min-w-[68px] shrink-0 flex-col items-center gap-0.5 whitespace-nowrap rounded-2xl bg-white px-2 py-1.5 shadow active:scale-95"
     >
-
-      <div>
-
-        {currentUser === "國王老師"
-          ? <><Portrait name="國王老師"/> 國王老師</>
-          : <><Portrait name="阿寶"/> 阿寶</>}
-
-      </div>
-
-      <div className="mt-1 text-xs font-normal text-gray-400">
-        點擊切換
-      </div>
-
+      <span className="flex text-xl" aria-hidden="true"><Portrait name={currentUser}/></span>
+      <span className="text-[13px] font-bold leading-4">{currentUser}</span>
+      <span className="text-[11px] leading-4 text-gray-500">點擊切換</span>
     </button>
-
   );
-
 }

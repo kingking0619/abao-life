@@ -1,4 +1,5 @@
 "use client";
+import {displayOrder} from "@/components/PersonPicker";
 import {Portrait} from "@/components/Portrait";
 import Capacity from "@/components/Capacity";
 import {useList, SyncLine, Waiting} from "@/components/LocalLists";
@@ -121,21 +122,21 @@ export default function HomePage() {
 
 
 
-        <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="mb-5 flex items-center justify-between gap-2">
 
-  <h1 className="whitespace-nowrap text-[22px] font-bold sm:text-2xl">
+  <h1 className="min-w-0 text-[clamp(16px,4.9vw,22px)] font-bold leading-tight">
   🏠 阿寶的理想生活
 </h1>
 
 
-  <div className="flex items-center gap-2">
+  <div className="flex shrink-0 items-center gap-1.5">
 
     <Link
       href="/search"
       className="
         flex
-        h-11
-        w-11
+        h-10
+        w-10
         items-center
         justify-center
         rounded-2xl
@@ -196,30 +197,10 @@ export default function HomePage() {
 
   <div className="mt-4 grid grid-cols-2 gap-3">
 
-    <div className="rounded-2xl bg-[#fff5dc] p-4">
-
-      <p>
-        <Portrait name="國王老師"/> 國王老師
-      </p>
-
-      <p className="mt-2 text-3xl font-bold">
-        {getBalance("國王老師")}
-      </p>
-
-    </div>
-
-
-    <div className="rounded-2xl bg-[#fff5dc] p-4">
-
-      <p>
-        <Portrait name="阿寶"/> 阿寶
-      </p>
-
-      <p className="mt-2 text-3xl font-bold">
-        {getBalance("阿寶")}
-      </p>
-
-    </div>
+    {displayOrder.map(name=><div key={name} className="rounded-2xl bg-[#fff5dc] p-3">
+      <p><Portrait name={name}/> {name}</p>
+      <p className="mt-2 text-3xl font-bold">{getBalance(name)}</p>
+    </div>)}
 
   </div>
 

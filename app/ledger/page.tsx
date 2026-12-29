@@ -1,4 +1,5 @@
 "use client";
+import {PersonPicker,displayOrder} from "@/components/PersonPicker";
 import {Portrait} from "@/components/Portrait";
 import {useEffect,useState,useRef} from "react";
 import {Shell,useBook} from "@/components/Duo";
@@ -55,9 +56,9 @@ function Expenses({book,by,run,busy,rev}:{book:Ledger;by:User;run:(a:unknown)=>P
       </div>
       <div className="line"><b>{showBurden?'實際負擔':'實際付款'}</b>
         <button className="compact" onClick={()=>toggle(!showBurden)}>⇄ 看{showBurden?'付款':'負擔'}</button></div>
-      <div className="cols">{users.map((u,i)=><div key={u}><Portrait name={u}/> {u}
-        <div className="sum">{money((showBurden?result.burden:result.paid)[i])}</div>
-        <small>應付{other(u)} {money(result.owed[i])}</small></div>)}</div>
+      <div className="cols">{displayOrder.map(u=><div key={u}><Portrait name={u}/> {u}
+        <div className="sum">{money((showBurden?result.burden:result.paid)[users.indexOf(u)])}</div>
+        <small>應付{other(u)} {money(result.owed[users.indexOf(u)])}</small></div>)}</div>
       {range&&<p className="subtle">統計包含已結清的消費，結清只計入未付項目與歷史差額。</p>}
       {firstOpen&&<button className="compact" onClick={()=>choose([firstOpen,to])}>另有 {result.late.length} 筆較早的未結消費 · 展開區間</button>}
       {!!result.changes.length&&<Changes lines={result.changes}/>}
@@ -87,13 +88,13 @@ function Expenses({book,by,run,busy,rev}:{book:Ledger;by:User;run:(a:unknown)=>P
       <div className="line"><h2>{id?'編輯消費':'快速記帳'}</h2>{id&&<button type="button" onClick={()=>fill()}>取消編輯</button>}</div>
       {notice&&<p role="status" className="good rounded-xl p-2">{notice}</p>}
       {mismatch&&<p className="alert">清單已有變動，請重新選取要修改的消費。</p>}
-      <p>誰付的錢？</p><div className="cols">{users.map(u=><button type="button" key={u} aria-pressed={payer===u} className={payer===u?'chosen':''} onClick={()=>pick(u)}><Portrait name={u}/> {u}</button>)}</div>
+      <p>誰付的錢？</p><PersonPicker value={payer} onPick={pick}/>
       <label>消費內容<input value={title} maxLength={120} placeholder="例如 晚餐、停車費" onChange={e=>{name(e.target.value);notify('')}} required/></label>
       <label>金額（NT$）<input inputMode="numeric" value={value} placeholder="0" onChange={e=>amount(e.target.value.replace(/\D/g,'').slice(0,9))} required/></label>
       <div className="modes">{(Object.keys(modes) as Expense['mode'][]).map(m=>
         <button type="button" key={m} className={mode===m?'chosen':''} onClick={()=>{select(m);if(m==='custom'&&!custom)share(String(split(total,payer)))}}>{modes[m]}</button>)}</div>
       {mode==='custom'&&<label>{other(payer)} 負擔金額<input inputMode="numeric" value={custom} onChange={e=>share(e.target.value.replace(/\D/g,'').slice(0,9))} required/></label>}
-      {due>total?<p className="alert">分帳金額不能超過消費總額</p>:<p className="subtle">{payer} 負擔 {money(total-due)}　{other(payer)} 負擔 {money(due)}</p>}
+      {due>total?<p className="alert">分帳金額不能超過消費總額</p>:<p className="subtle">{displayOrder.map(u=>u+" 負擔 "+money(u===payer?total-due:due)).join("　")}</p>}
       <label>消費時間 · 台灣<input type="datetime-local" max={today+"T23:59"} value={time||date} onChange={e=>when(e.target.value)} required/></label>
       <button className="primary" disabled={busy||!valid||mismatch}>{busy?'儲存中…':id?'儲存修改':'＋ 新增消費'}</button>
       </fieldset>

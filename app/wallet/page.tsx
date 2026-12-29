@@ -1,4 +1,5 @@
 "use client";
+import {displayOrder} from "@/components/PersonPicker";
 import {Portrait} from "@/components/Portrait";
 import {useList, SyncLine, Waiting} from "@/components/LocalLists";
 import BottomNav from "@/components/BottomNav";
@@ -78,23 +79,23 @@ export default function WalletPage() {
 
         {/* 雙人餘額 */}
 
-        <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
 
 
-          {wallets?.map((wallet)=>(
+          {displayOrder.flatMap(name=>(wallets??[]).filter(w=>w.user_name===name)).map((wallet)=>(
 
             <section
               key={wallet.id}
-              className="rounded-3xl bg-white p-5 shadow"
+              className="min-w-0 rounded-3xl bg-white p-3 shadow"
             >
 
 
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col items-center gap-3 text-center">
 
 
                 <div>
 
-                  <h2 className="text-xl font-bold">
+                  <h2 className="text-base font-bold">
 
                     {getUserIcon(wallet.user_name)}
 
@@ -105,7 +106,7 @@ export default function WalletPage() {
                   </h2>
 
 
-                  <p className="mt-3 text-3xl font-bold">
+                  <p className="mt-3 break-all text-2xl font-bold">
 
                     🪙 {wallet.balance}
 

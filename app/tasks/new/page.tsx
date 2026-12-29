@@ -1,4 +1,6 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
+import {PersonPicker} from "@/components/PersonPicker";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -252,8 +254,8 @@ export default function NewTaskPage() {
 
             {currentUser ===
             "國王老師"
-              ? "👑 國王老師"
-              : "🧸 阿寶"}
+              ? <><Portrait name="國王老師"/> 國王老師</>
+              : <><Portrait name="阿寶"/> 阿寶</>}
 
           </p>
 
@@ -318,61 +320,7 @@ export default function NewTaskPage() {
           </label>
 
 
-          <div className="mt-2 grid grid-cols-2 gap-2">
-
-
-            <button
-              type="button"
-              onClick={() =>
-                setPerson(
-                  "國王老師"
-                )
-              }
-              className={`
-                rounded-2xl
-                p-3
-                font-bold
-                ${
-                  person ===
-                  "國王老師"
-                    ? "bg-black text-white"
-                    : "bg-gray-100"
-                }
-              `}
-            >
-
-              👑 國王老師
-
-            </button>
-
-
-
-            <button
-              type="button"
-              onClick={() =>
-                setPerson(
-                  "阿寶"
-                )
-              }
-              className={`
-                rounded-2xl
-                p-3
-                font-bold
-                ${
-                  person ===
-                  "阿寶"
-                    ? "bg-black text-white"
-                    : "bg-gray-100"
-                }
-              `}
-            >
-
-              🧸 阿寶
-
-            </button>
-
-
-          </div>
+          <PersonPicker value={person} onPick={setPerson}/>
 
 
 

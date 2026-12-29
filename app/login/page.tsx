@@ -1,4 +1,5 @@
 "use client";
+import {displayOrder} from "@/components/PersonPicker";
 import {Portrait} from "@/components/Portrait";
 
 import { useUser } from "@/components/UserContext";
@@ -28,58 +29,12 @@ export default function LoginPage() {
 
 
 
-        <div className="space-y-4">
-
-
-          <button
-            onClick={() => login("國王老師")}
-            className="
-              w-full
-              rounded-3xl
-              bg-white
-              p-6
-              shadow
-              transition
-              active:scale-95
-            "
-          >
-
-            <div className="text-5xl">
-              <Portrait name="國王老師"/>
-            </div>
-
-            <div className="mt-3 text-xl font-bold">
-              國王老師
-            </div>
-
-          </button>
-
-
-
-          <button
-            onClick={() => login("阿寶")}
-            className="
-              w-full
-              rounded-3xl
-              bg-white
-              p-6
-              shadow
-              transition
-              active:scale-95
-            "
-          >
-
-            <div className="text-5xl">
-              <Portrait name="阿寶"/>
-            </div>
-
-            <div className="mt-3 text-xl font-bold">
-              阿寶
-            </div>
-
-          </button>
-
-
+        <div className="grid grid-cols-2 gap-3">
+          {displayOrder.map(name=><button key={name} onClick={()=>login(name)}
+            className="rounded-3xl bg-white px-2 py-6 shadow transition active:scale-95">
+            <span className="text-5xl"><Portrait name={name}/></span>
+            <span className="mt-3 block text-lg font-bold">{name}</span>
+          </button>)}
         </div>
 
 
