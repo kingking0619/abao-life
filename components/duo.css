@@ -1,0 +1,39 @@
+.duo{min-height:100dvh;background:#fffaf2;color:#352e28;padding:22px 16px 158px;overflow-wrap:anywhere}
+.duo .wrap{max-width:448px;margin:auto;font-size:15px}
+.duo .wrap header,.duo .line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.duo .wrap header{margin-bottom:10px}
+.duo .wrap h1{font-size:25px;font-weight:850;letter-spacing:-.04em}
+.duo .wrap h2{font-size:18px;font-weight:800}
+.duo .panel,.duo .sheet{background:white;border:1px solid #f3e9dd;border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 4px 14px #5630060a}
+.duo .wrap button,.duo .wrap .btn{border-radius:13px;background:#f5efe6;font-weight:650;padding:9px 12px;cursor:pointer;color:#66472c;transition:background .15s}
+.duo .wrap button:disabled{opacity:.55;cursor:default}
+.duo .wrap .primary,.duo .wrap .chosen{color:white;background:#42352b}
+.duo .wrap .primary{padding:13px 16px;width:100%;font-size:16px}
+.duo .wrap .good{color:#205f48;background:#e2f3e8}
+.duo .wrap .danger,.duo .alert{background:#ffede5;color:#993b24}
+.duo .alert{padding:12px;border-radius:14px;margin:10px 0}
+.duo .subtle,.duo .wrap small{color:#756653;font-size:12px;line-height:1.65}
+.duo .wrap small{display:block}
+.duo .wrap input,.duo .wrap textarea{display:block;min-width:0;width:100%;box-sizing:border-box;color:#31281e;background:#fffaf4;border:1px solid #e9ded0;padding:11px 9px;border-radius:12px;margin:6px 0 12px;font:inherit;font-size:16px}
+.duo .wrap input:focus,.duo .wrap textarea:focus{outline:2px solid #cb935a}
+.duo .wrap label{font-size:13px;font-weight:650}
+.duo .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0 13px}
+.duo .cols>div{border-radius:15px;background:#fff4d7;text-align:center;padding:13px 3px;font-weight:650}
+.duo .cols>div+div{background:#fbeae2}
+.duo .sum{font-size:clamp(17px,5.4vw,23px);font-weight:850;font-variant-numeric:tabular-nums;margin:5px 0}
+.duo .wrap summary{font-weight:750;cursor:pointer;padding:5px}
+.duo .row{padding:13px 0;border-bottom:1px solid #f2ece3}
+.duo .row:last-child{border-bottom:none}
+.duo .wrap .bare{background:transparent;padding:4px;font-size:13px}
+.duo .wrap .dock{position:fixed;z-index:35;bottom:106px;left:50%;transform:translateX(-50%);width:min(92vw,448px);background:#fffdf9;border-radius:18px;box-shadow:0 3px 16px #48321920;padding:7px}
+.duo .wrap .dock button:first-child{white-space:nowrap}
+.duo .wrap .grip{touch-action:none;cursor:grab;font-size:21px;padding:4px 10px}
+.duo .bubble{border-radius:13px;background:#f8f4ed;margin:7px 0;padding:9px 12px;white-space:pre-wrap}
+.duo .bubble.mine{background:#fff4d7}
+.duo .wrap .overlay{position:fixed;inset:0;background:#26160366;display:grid;place-items:center;z-index:70;padding:15px}
+.duo .sheet{width:min(100%,420px);max-height:84dvh;overflow:auto;overscroll-behavior:contain}
+.duo .wrap .dates input{font-size:13px;padding:10px 3px}
+.duo .wrap .modes{display:flex;gap:5px;margin:8px 0}
+.duo .modes button{flex:1;font-size:14px;padding:10px 2px}
+.duo .wrap .compact{font-size:12px;padding:7px 9px}
+.duo .wrap p{margin:7px 0}

@@ -1,1011 +1,118 @@
 "use client";
+import Link from 'next/link';
+import {useEffect,useState} from 'react';
+import {DndContext,closestCenter,PointerSensor,KeyboardSensor,useSensor,useSensors} from '@dnd-kit/core';
+import {SortableContext,arrayMove,useSortable,sortableKeyboardCoordinates,verticalListSortingStrategy} from '@dnd-kit/sortable';
+import {CSS} from '@dnd-kit/utilities';
+import {Shell,useBook} from '@/components/Duo';
+import {icon,taipei,type Item,type Reports,type User} from '@/lib/duo';
 
-import {
-  useEffect,
-  useState,
-} from "react";
-
-import Link from "next/link";
-
-import BottomNav from "@/components/BottomNav";
-import { useUser } from "@/components/UserContext";
-
-
-type Reply = {
-  id: number;
-  user_name: string;
-  content: string;
-  created_at: string;
-};
-
-
-type Item = {
-  id: number;
-  content: string;
-  sort_order: number;
-  created_at: string;
-  interaction_replies: Reply[];
-};
-
-
-type Update = {
-  id: number;
-  created_by: string;
-  created_at: string;
-  interaction_items: Item[];
-};
-
-
-
-function getIcon(
-  name: string
-) {
-
-  return name === "國王老師"
-    ? "👑"
-    : "🧸";
-
+const local=(iso:string)=>taipei(new Date(iso)).replace('T',' ');
+type Drafts=Record<string,string>;
+function Chat({item,user}:{item:Item;user:User}){
+  return item.replies.map((r,i)=><div key={i} className={'bubble'+(r.by===user?' mine':'')}>
+    <small>{icon(r.by)} {r.by} · {local(r.at)}</small>{r.text}
+  </div>);
+}
+function Card({item,user,busy,draft,write,run}:{item:Item;user:User;busy:boolean;draft:string;write:(s:string)=>void;run:(a:unknown)=>Promise<boolean>}){
+  const {attributes,listeners,setNodeRef,transform,transition,isDragging}=useSortable({id:item.id,disabled:busy});
+  return <article className="panel" ref={setNodeRef} style={{transform:CSS.Transform.toString(transform),transition,position:'relative',zIndex:isDragging?30:undefined}}>
+    <div className="line">
+      <button className="grip" {...attributes} {...listeners} aria-label={'拖曳 '+item.title}>⠿</button>
+      <b className="flex-1">{item.title}</b>
+      <button className="bare shrink-0" disabled={busy} onClick={()=>{
+        const title=prompt('編輯回報主題',item.title)?.trim();
+        if(title && title!==item.title)void run({type:'edit',id:item.id,title});
+      }}>編輯</button>
+      <button className="good compact shrink-0" disabled={busy} onClick={async()=>{
+        const reply=draft.trim();
+        if(reply&&!confirm('一起送出此條草稿並標示完成？'))return;
+        if(await run({type:'finish',id:item.id,reply}))write('');
+      }}>完成</button>
+    </div>
+    <Chat item={item} user={user}/>
+    <textarea rows={2} maxLength={4000} disabled={busy} placeholder="輸入回覆，最後一起送出" aria-label={'回覆 '+item.title} value={draft} onChange={e=>write(e.target.value)}/>
+  </article>;
 }
 
-
-
-function formatTime(
-  date: string
-) {
-
-  const d =
-    new Date(date);
-
-
-  return new Intl.DateTimeFormat(
-    "zh-TW",
-    {
-      month: "numeric",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
+function Board({ctl}:{ctl:ReturnType<typeof useBook<Reports>>}){
+  const {user,busy,run}=ctl;
+  const key='duo.draft.v1.'+user;
+  const [drafts,set]=useState<Drafts>(()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}});
+  const [creating,show]=useState(false),[content,type]=useState(''),[msg,tell]=useState(''),[manual,copyText]=useState('');
+  const [pending,order]=useState<Item[]|null>(null);
+  const sensors=useSensors(useSensor(PointerSensor,{activationConstraint:{distance:5}}),
+    useSensor(KeyboardSensor,{coordinateGetter:sortableKeyboardCoordinates}));
+  const items=ctl.data!.items;
+  const active=pending??items.filter(i=>!i.done);
+  const done=items.filter(i=>i.done).sort((a,b)=>b.done!.at.localeCompare(a.done!.at));
+  const batch=Object.fromEntries(active.filter(i=>drafts[i.id]?.trim()).map(i=>[i.id,drafts[i.id].trim()]));
+  const count=Object.keys(batch).length;
+  const [dragStart,setStart]=useState<number>();
+  const save=(next:Drafts)=>{
+    set(next);try{localStorage.setItem(key,JSON.stringify(next))}catch{tell('草稿只會保留至離開頁面')}
+  };
+  useEffect(()=>{if(msg){const t=setTimeout(()=>tell(''),3500);return()=>clearTimeout(t)}},[msg]);
+  async function exportList(){
+    const value=active.map(i=>i.title.replace(/[\r\n]+/g,' ')).join('\n');
+    try{await navigator.clipboard.writeText(value)}
+    catch{
+      const el=document.createElement('textarea');el.value=value;document.body.appendChild(el);el.select();
+      let ok=false;try{ok=document.execCommand('copy')}catch{}finally{el.remove()}
+      if(!ok){copyText(value);return}
     }
-  ).format(d);
-
+    tell('已複製 '+active.length+' 條回報');
+  }
+  return <>
+    <div className="line"><h2>待處理 · {active.length}</h2>
+      <button className="compact" disabled={busy} onClick={()=>show(!creating)}>{creating?'收起':'＋ 發布新清單'}</button></div>
+    {creating&&<section className="panel"><h2>發布新清單</h2>
+      <textarea placeholder="一行一個主題" rows={6} maxLength={40000} value={content} disabled={busy} onChange={e=>type(e.target.value)}/>
+      <p className="subtle">會替換未完成項目與對話，已完成區永久保留。</p>
+      <button className="primary" disabled={!content.trim()||busy} onClick={async()=>{
+        if(!confirm('確定覆蓋 '+active.length+' 個未完成主題？這些主題的聊天與未送出草稿也會刪除，無法復原。'))return;
+        if(await run({type:'replace',content})){show(false);type('');save({});tell('已發布新清單')}
+      }}>確認覆蓋並發布</button></section>}
+    {manual&&<section className="panel"><p>請長按全選並複製</p><textarea readOnly rows={6} value={manual} onFocus={e=>e.target.select()}/><button onClick={()=>copyText('')}>關閉</button></section>}
+    {!active.length&&<p className="panel">目前沒有待處理的回報。</p>}
+    <DndContext sensors={sensors} collisionDetection={closestCenter} autoScroll onDragStart={()=>setStart(ctl.rev)} onDragEnd={async({active:drag,over})=>{
+      if(!over || over.id===drag.id || busy)return;
+      if(dragStart!==ctl.rev){tell('清單已變動，請重新拖曳');return}
+      const a=active.findIndex(i=>i.id===drag.id),b=active.findIndex(i=>i.id===over.id);
+      if(a<0||b<0)return;
+      const next=arrayMove(active,a,b);
+      order(next);
+      try{if(!await run({type:'sort',ids:next.map(i=>i.id)}))tell('排序未儲存，請重新整理')}
+      finally{order(null)}
+    }}>
+      <SortableContext items={active.map(i=>i.id)} strategy={verticalListSortingStrategy}>
+        {active.map(item=><Card key={item.id} item={item} user={user} busy={busy} run={run}
+          draft={drafts[item.id]||''} write={s=>save({...drafts,[item.id]:s})}/>)}
+      </SortableContext>
+    </DndContext>
+    <details className="panel mb-12"><summary>✅ 已完成（{done.length}）</summary>
+      {done.map(item=><div key={item.id} className="row">
+        <div className="line"><b className="line-through">{item.title}</b>
+        <button disabled={busy} className="compact shrink-0" onClick={async()=>{
+          if(await run({type:'undo',id:item.id}))tell('已復原至待處理區')
+        }}>↩ 復原</button></div>
+        <small>{item.done!.by} · {local(item.done!.at)} 完成</small>
+        <details><summary>聊天紀錄（{item.replies.length}）</summary><Chat item={item} user={user}/></details>
+      </div>)}
+    </details>
+    <div className="h-14"/>
+    <div className="dock">
+      {(msg||ctl.error)&&<small role="status" className="text-center">{msg||ctl.error}</small>}
+      <div className="line"><button disabled={!active.length||busy} onClick={exportList}>📋 匯出</button>
+      <button disabled={!count||busy} className="primary" onClick={async()=>{
+        if(await run({type:'reply',drafts:batch})){save({});tell('已送出 '+count+' 則回覆')}
+      }}>{busy?'儲存中…':'一鍵回報（'+count+'）'}</button></div>
+    </div>
+  </>
 }
-
-
-
-export default function InteractionsPage() {
-
-  const {
-    currentUser,
-    loading: userLoading,
-  } = useUser();
-
-
-  const [
-    updates,
-    setUpdates,
-  ] =
-    useState<Update[]>([]);
-
-
-  const [
-    loading,
-    setLoading,
-  ] =
-    useState(true);
-
-
-  const [
-    showCreate,
-    setShowCreate,
-  ] =
-    useState(false);
-
-
-  const [
-    newList,
-    setNewList,
-  ] =
-    useState("");
-
-
-  const [
-    creating,
-    setCreating,
-  ] =
-    useState(false);
-
-
-  const [
-    replyTexts,
-    setReplyTexts,
-  ] =
-    useState<Record<number, string>>({});
-
-
-  const [
-    sendingReply,
-    setSendingReply,
-  ] =
-    useState<number | null>(null);
-
-
-
-  // =========================
-  // 最新一份清單
-  // API 回傳順序為 舊 → 新
-  // =========================
-
-  const latestUpdate =
-    updates.length > 0
-      ? updates[updates.length - 1]
-      : null;
-
-
-
-  // =========================
-  // 載入互動紀錄
-  // =========================
-
-  async function loadUpdates() {
-
-    setLoading(true);
-
-
-    try {
-
-      const response =
-        await fetch(
-          "/api/interactions",
-          {
-            cache: "no-store",
-          }
-        );
-
-
-      const data =
-        await response.json();
-
-
-      if (!response.ok) {
-
-        console.error(data);
-
-        return;
-
-      }
-
-
-      setUpdates(
-        data.updates ?? []
-      );
-
-
-    } catch (error) {
-
-      console.error(
-        "載入互動清單失敗:",
-        error
-      );
-
-    } finally {
-
-      setLoading(false);
-
-    }
-
-  }
-
-
-
-  useEffect(() => {
-
-    loadUpdates();
-
-  }, []);
-
-
-
-  // =========================
-  // 發布新清單
-  // =========================
-
-  async function createList() {
-
-    if (!currentUser) {
-
-      alert(
-        "請先選擇身分"
-      );
-
-      return;
-
-    }
-
-
-    if (
-      !newList.trim()
-    ) {
-
-      alert(
-        "請貼上清單內容"
-      );
-
-      return;
-
-    }
-
-
-    if (creating) {
-      return;
-    }
-
-
-    setCreating(true);
-
-
-    try {
-
-      const response =
-        await fetch(
-          "/api/interactions",
-          {
-            method: "POST",
-
-            headers: {
-              "Content-Type":
-                "application/json",
-            },
-
-            body:
-              JSON.stringify({
-
-                created_by:
-                  currentUser,
-
-                content:
-                  newList,
-
-              }),
-          }
-        );
-
-
-      const data =
-        await response.json();
-
-
-      if (!response.ok) {
-
-        alert(
-          data.error ??
-          "建立清單失敗"
-        );
-
-        return;
-
-      }
-
-
-      // 清空輸入內容
-      setNewList("");
-
-
-      // 發布成功後收起
-      setShowCreate(false);
-
-
-      // 重新載入
-      // 新版就會直接取代主畫面的舊版
-      await loadUpdates();
-
-
-    } catch (error) {
-
-      console.error(error);
-
-      alert(
-        "建立清單失敗"
-      );
-
-    } finally {
-
-      setCreating(false);
-
-    }
-
-  }
-
-
-
-  // =========================
-  // 回覆單一項目
-  // =========================
-
-  async function sendReply(
-    itemId: number
-  ) {
-
-    if (!currentUser) {
-
-      alert(
-        "請先選擇身分"
-      );
-
-      return;
-
-    }
-
-
-    const text =
-      replyTexts[itemId]
-        ?.trim();
-
-
-    if (!text) {
-      return;
-    }
-
-
-    if (
-      sendingReply !== null
-    ) {
-      return;
-    }
-
-
-    setSendingReply(
-      itemId
-    );
-
-
-    try {
-
-      const response =
-        await fetch(
-          "/api/interactions/replies",
-          {
-            method: "POST",
-
-            headers: {
-              "Content-Type":
-                "application/json",
-            },
-
-            body:
-              JSON.stringify({
-
-                item_id:
-                  itemId,
-
-                user_name:
-                  currentUser,
-
-                content:
-                  text,
-
-              }),
-          }
-        );
-
-
-      const data =
-        await response.json();
-
-
-      if (!response.ok) {
-
-        alert(
-          data.error ??
-          "回覆失敗"
-        );
-
-        return;
-
-      }
-
-
-      setReplyTexts(
-        current => ({
-          ...current,
-          [itemId]: "",
-        })
-      );
-
-
-      await loadUpdates();
-
-
-    } catch (error) {
-
-      console.error(error);
-
-      alert(
-        "回覆失敗"
-      );
-
-    } finally {
-
-      setSendingReply(
-        null
-      );
-
-    }
-
-  }
-
-
-
-  return (
-
-    <main className="min-h-screen bg-[#fffaf2] p-5 pb-32 text-gray-800">
-
-
-      <div className="mx-auto max-w-md">
-
-
-        {/* =====================
-            頁首
-        ===================== */}
-
-        <div className="flex items-center justify-between gap-3">
-
-
-          <div className="min-w-0">
-
-            <h1 className="whitespace-nowrap text-2xl font-bold">
-
-              💬 回報
-
-            </h1>
-
-
-            <p className="mt-1 text-sm text-gray-400">
-
-              最新清單與回覆
-
-            </p>
-
-          </div>
-
-
-
-          <div className="flex shrink-0 items-center gap-2">
-
-
-            <Link
-              href="/interactions/history"
-              className="
-                rounded-2xl
-                bg-white
-                px-3
-                py-3
-                text-sm
-                font-bold
-                shadow
-                active:scale-95
-              "
-            >
-
-              🕘 履歷
-
-            </Link>
-
-
-
-            <button
-              type="button"
-              onClick={() =>
-                setShowCreate(
-                  current =>
-                    !current
-                )
-              }
-              className={`
-                rounded-2xl
-                px-3
-                py-3
-                text-sm
-                font-bold
-                shadow
-                active:scale-95
-                ${
-                  showCreate
-                    ? "bg-gray-200 text-gray-700"
-                    : "bg-black text-white"
-                }
-              `}
-            >
-
-              {showCreate
-                ? "收起"
-                : "＋ 更新"}
-
-            </button>
-
-
-          </div>
-
-
-        </div>
-
-
-
-        {/* =====================
-            更新清單輸入區
-        ===================== */}
-
-        {showCreate && (
-
-          <section className="mt-5 rounded-3xl bg-white p-5 shadow">
-
-
-            <div className="flex items-center justify-between gap-3">
-
-
-              <div>
-
-                <h2 className="font-bold">
-
-                  更新清單
-
-                </h2>
-
-
-                <p className="mt-1 text-xs text-gray-400">
-
-                  每一行會自動拆成一個項目
-
-                </p>
-
-              </div>
-
-
-
-              {!userLoading &&
-                currentUser && (
-
-                <div className="shrink-0 rounded-full bg-[#fff5dc] px-3 py-2 text-sm font-bold">
-
-                  {getIcon(
-                    currentUser
-                  )}
-
-                  {" "}
-
-                  {currentUser}
-
-                </div>
-
-              )}
-
-
-            </div>
-
-
-
-            <textarea
-              value={
-                newList
-              }
-              onChange={(e) =>
-                setNewList(
-                  e.target.value
-                )
-              }
-              rows={9}
-              placeholder={`直接貼上整份清單，例如：
-
-寶可夢
-吉伊卡哇
-確認集運
-整理買買`}
-              className="
-                mt-4
-                w-full
-                resize-y
-                rounded-2xl
-                bg-gray-100
-                p-4
-                leading-6
-                outline-none
-              "
-            />
-
-
-
-            <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
-
-
-              <button
-                type="button"
-                onClick={
-                  createList
-                }
-                disabled={
-                  creating ||
-                  userLoading ||
-                  !currentUser ||
-                  !newList.trim()
-                }
-                className="
-                  rounded-2xl
-                  bg-black
-                  p-3
-                  font-bold
-                  text-white
-                  disabled:opacity-40
-                "
-              >
-
-                {creating
-                  ? "發布中..."
-                  : "發布這份清單"}
-
-              </button>
-
-
-
-              <button
-                type="button"
-                onClick={() =>
-                  setShowCreate(false)
-                }
-                className="
-                  rounded-2xl
-                  bg-gray-100
-                  px-4
-                  py-3
-                  font-bold
-                  text-gray-500
-                "
-              >
-
-                取消
-
-              </button>
-
-
-            </div>
-
-
-          </section>
-
-        )}
-
-
-
-        {/* =====================
-            最新清單
-        ===================== */}
-
-        {loading ? (
-
-          <section className="mt-6 rounded-3xl bg-white p-5 text-gray-400 shadow">
-
-            載入回報中...
-
-          </section>
-
-        ) : !latestUpdate ? (
-
-          <section className="mt-6 rounded-3xl bg-white p-6 text-center shadow">
-
-
-            <div className="text-4xl">
-
-              💬
-
-            </div>
-
-
-            <p className="mt-3 font-bold">
-
-              還沒有回報清單
-
-            </p>
-
-
-            <p className="mt-2 text-sm text-gray-400">
-
-              按右上角「＋ 更新」建立第一份
-
-            </p>
-
-
-          </section>
-
-        ) : (
-
-          <section className="mt-8">
-
-
-            {/* =====================
-                最新清單時間
-            ===================== */}
-
-            <div className="mb-5 flex items-center gap-3">
-
-
-              <div className="h-px flex-1 bg-gray-300" />
-
-
-              <div className="shrink-0 text-center">
-
-
-                <p className="text-xs font-bold text-gray-500">
-
-                  {formatTime(
-                    latestUpdate.created_at
-                  )}
-
-                  {" "}
-
-                  更新
-
-                </p>
-
-
-                <p className="mt-1 text-xs text-gray-400">
-
-                  {getIcon(
-                    latestUpdate.created_by
-                  )}
-
-                  {" "}
-
-                  {latestUpdate.created_by}
-
-                </p>
-
-
-              </div>
-
-
-              <div className="h-px flex-1 bg-gray-300" />
-
-
-            </div>
-
-
-
-            {/* =====================
-                最新清單項目
-            ===================== */}
-
-            <div className="space-y-5">
-
-
-              {latestUpdate.interaction_items.map(
-                item => (
-
-                  <div
-                    key={
-                      item.id
-                    }
-                  >
-
-
-                    {/* 原始清單項目 */}
-
-                    <div className="rounded-3xl bg-[#fff5dc] p-4">
-
-
-                      <div className="flex items-start gap-2">
-
-
-                        <span className="shrink-0">
-
-                          {getIcon(
-                            latestUpdate.created_by
-                          )}
-
-                        </span>
-
-
-                        <p className="min-w-0 whitespace-pre-wrap break-words font-medium leading-6">
-
-                          {item.content}
-
-                        </p>
-
-
-                      </div>
-
-
-                    </div>
-
-
-
-                    {/* =====================
-                        回覆紀錄
-                    ===================== */}
-
-                    {item.interaction_replies.length > 0 && (
-
-                      <div className="ml-6 mt-2 space-y-2">
-
-
-                        {item.interaction_replies.map(
-                          reply => (
-
-                            <div
-                              key={
-                                reply.id
-                              }
-                              className="rounded-2xl bg-[#eef2f7] p-3"
-                            >
-
-
-                              <div className="flex items-center justify-between gap-3">
-
-
-                                <p className="text-xs font-bold text-gray-500">
-
-                                  {getIcon(
-                                    reply.user_name
-                                  )}
-
-                                  {" "}
-
-                                  {reply.user_name}
-
-                                </p>
-
-
-                                <p className="shrink-0 text-[11px] text-gray-400">
-
-                                  {formatTime(
-                                    reply.created_at
-                                  )}
-
-                                </p>
-
-
-                              </div>
-
-
-                              <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6">
-
-                                {reply.content}
-
-                              </p>
-
-
-                            </div>
-
-                          )
-                        )}
-
-
-                      </div>
-
-                    )}
-
-
-
-                    {/* =====================
-                        回覆輸入
-                    ===================== */}
-
-                    {!userLoading &&
-                      currentUser && (
-
-                      <div className="ml-6 mt-2 flex gap-2">
-
-
-                        <input
-                          value={
-                            replyTexts[
-                              item.id
-                            ] ?? ""
-                          }
-                          onChange={(e) =>
-                            setReplyTexts(
-                              current => ({
-                                ...current,
-
-                                [item.id]:
-                                  e.target.value,
-                              })
-                            )
-                          }
-                          onKeyDown={(e) => {
-
-                            if (
-                              e.key === "Enter" &&
-                              !e.shiftKey
-                            ) {
-
-                              e.preventDefault();
-
-                              sendReply(
-                                item.id
-                              );
-
-                            }
-
-                          }}
-                          placeholder="回覆這一項..."
-                          className="
-                            min-w-0
-                            flex-1
-                            rounded-2xl
-                            bg-white
-                            px-3
-                            py-2
-                            text-sm
-                            shadow-sm
-                            outline-none
-                          "
-                        />
-
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            sendReply(
-                              item.id
-                            )
-                          }
-                          disabled={
-                            sendingReply ===
-                              item.id ||
-                            !replyTexts[
-                              item.id
-                            ]?.trim()
-                          }
-                          className="
-                            shrink-0
-                            rounded-2xl
-                            bg-black
-                            px-3
-                            py-2
-                            text-sm
-                            font-bold
-                            text-white
-                            disabled:opacity-30
-                          "
-                        >
-
-                          {sendingReply ===
-                          item.id
-                            ? "..."
-                            : "送出"}
-
-                        </button>
-
-
-                      </div>
-
-                    )}
-
-
-
-                    <div className="mt-5 h-px bg-gray-200" />
-
-
-                  </div>
-
-                )
-              )}
-
-
-            </div>
-
-
-          </section>
-
-        )}
-
-
-      </div>
-
-
-      <BottomNav />
-
-
-    </main>
-
-  );
-
+export default function InteractionsPage(){
+  const ctl=useBook<Reports>('reports');
+  return <Shell title="💬 回報" ctl={ctl} actions={<Link className="btn" href="/notes">📝 記事</Link>}>
+    {ctl.data&&<Board ctl={ctl} key={ctl.user}/>}
+  </Shell>;
 }

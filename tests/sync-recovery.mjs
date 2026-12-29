@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {loadLists} from '../lib/load-lists.ts';
+import {synchronize,snapshot} from '../lib/local-data.ts';
+const user='阿寶';
+globalThis.localStorage={getItem:()=>user};
+Object.defineProperty(navigator,'onLine',{value:true,configurable:true});
+const responses=[];
+let calls=0;
+globalThis.fetch=async path=>{
+  assert.equal(path,'/api/lists?page=home');
+  calls++;
+  const next=responses.shift();
+  if(typeof next==='number')return Response.json({error:'unavailable'},{status:next});
+  return Response.json(next);
+};
+const update=async(...results)=>{
+  responses.push(...results);
+  await synchronize(user,'home',loadLists);
+  assert.equal(responses.length,0);
+  return snapshot(user+'/home');
+};
+const tasks=[{id:1}],wallets=[{balance:4}];
+assert.deepEqual((await update(503,{tasks})).data,{tasks});
+assert.equal(calls,2);
+assert.deepEqual((await update({wallets})).data,{tasks,wallets});
+assert.equal((await update(503,503)).reason,'伺服器讀取失敗（503）');
+assert.deepEqual(snapshot(user+'/home').data.tasks,tasks);
+assert.equal((await update({tasks:[],wallets})).failed,false);
+assert.equal(snapshot(user+'/home').data.tasks.length,0);
+console.log('PASS retry, partial data, preservation on 503 and recovery');

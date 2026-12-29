@@ -1,9 +1,11 @@
+"use client";
+import {useList, SyncLine, Waiting} from "@/components/LocalLists";
 import SortableCompletedList from "@/components/SortableCompletedList";
 import BottomNav from "@/components/BottomNav";
 import SortableTaskList from "@/components/SortableTaskList";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
-export const dynamic = "force-dynamic";
+
+
 
 
 function isToday(date:string|null){
@@ -42,43 +44,10 @@ function getIcon(name:string){
 }
 
 
-export default async function TasksPage(){
-
-
-  const [
-    { data:tasks, error, },
-    { data:chains, error:chainError, },
-  ] = await Promise.all([
-    supabase
-      .from("tasks")
-      .select(`
-        *,
-        task_comments(
-          content,
-          user_name,
-          created_at
-        )
-      `)
-      .order("sort_order",{
-        ascending:true,
-      }),
-    supabase
-      .from("task_chains")
-      .select("*")
-      .order("created_at",{
-        ascending:false,
-      }),
-  ]);
-
-
-  if(error){
-    console.log(error);
-  }
-
-  if(chainError){
-    console.log(chainError);
-  }
-
+export default function TasksPage() {
+  const list=useList("tasks");
+  if (!list.data) return <Waiting list={list}/>;
+  const { tasks, chains } = list.data;
 
   const allTasks =
     tasks ?? [];
@@ -311,6 +280,7 @@ export default async function TasksPage(){
     <main className="min-h-screen bg-[#fffaf2] p-5 pb-32 text-gray-800">
 
       <div className="mx-auto max-w-md">
+        <SyncLine list={list}/>
 
 
         {/* 標題 */}

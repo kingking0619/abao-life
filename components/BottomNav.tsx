@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function BottomNav() {
   return (
-    <nav className="fixed bottom-5 left-1/2 flex w-[90%] max-w-md -translate-x-1/2 justify-around rounded-3xl bg-white p-4 shadow-lg">
+    <nav className="fixed z-40 bottom-5 left-1/2 flex w-[90%] max-w-md -translate-x-1/2 justify-around rounded-3xl bg-white p-4 shadow-lg">
 
       <Link href="/">
         <div className="flex flex-col items-center">
@@ -28,10 +28,10 @@ export default function BottomNav() {
       </Link>
 
 
-      <Link href="/notes">
+      <Link href="/ledger">
         <div className="flex flex-col items-center">
-          <span>📝</span>
-          <small>記事</small>
+          <span>💰</span>
+          <small>記帳</small>
         </div>
       </Link>
 
