@@ -1,4 +1,5 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
 import {saveList} from "@/lib/local-data";
 
 import {
@@ -125,11 +126,11 @@ function TaskContent({
 
           ?
 
-          "👑"
+          <Portrait name="國王老師"/>
 
           :
 
-          "🧸"
+          <Portrait name="阿寶"/>
 
         }
 

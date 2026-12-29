@@ -1,4 +1,5 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
 
 import { useUser } from "@/components/UserContext";
 
@@ -44,7 +45,7 @@ export default function LoginPage() {
           >
 
             <div className="text-5xl">
-              👑
+              <Portrait name="國王老師"/>
             </div>
 
             <div className="mt-3 text-xl font-bold">
@@ -69,7 +70,7 @@ export default function LoginPage() {
           >
 
             <div className="text-5xl">
-              🧸
+              <Portrait name="阿寶"/>
             </div>
 
             <div className="mt-3 text-xl font-bold">

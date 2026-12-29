@@ -36,21 +36,21 @@ export function useBook<T>(book:Book){
   const [locked,lock]=useState(false),[busy,setBusy]=useState(false),[error,warn]=useState('');
   const [status,note]=useState('同步中…');
   const seq=useRef(0),writing=useRef(false);
-  const request=useCallback(async(action?:unknown,code?:string,rev?:number)=>{
+  const request=useCallback(async(action?:unknown,rev?:number)=>{
     if(writing.current||!currentUser)return false;
     const index=++seq.current;
-    const mutate=!!action||!!code;
+    const mutate=!!action;
     if(mutate){writing.current=true;setBusy(true)}
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),16000);
     try{
       const res=await fetch('/api/duo',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({book,by:currentUser,action,code,rev,known:memory.get(book)?.rev}),cache:'no-store',signal:controller.signal});
+        body:JSON.stringify({book,by:currentUser,action,rev,known:memory.get(book)?.rev}),cache:'no-store',signal:controller.signal});
       if(index!==seq.current)return false;
       if(res.status===401){
         memory.clear();setRecord(undefined);lock(true);note('');
         void cache(book,null).catch(()=>{});
         try{localStorage.removeItem('duo.paired')}catch{}
-        warn(code?'配對碼不正確，請再試一次':'');return false;
+        warn('');return false;
       }
       if(!res.ok)throw Error(res.status===409?'另一支手機已更新，請確認最新內容再送出':res.status===422?'資料已異動或格式錯誤，請確認內容':'同步失敗，請再試一次');
       const next:RecordSet<T>=res.status===204 ? memory.get(book) as RecordSet<T> : await res.json();
@@ -87,23 +87,21 @@ export function useBook<T>(book:Book){
   },[request,book]);
   async function run(action:unknown){
     if(!record||writing.current)return false;
-    const ok=await request(action,undefined,record.rev);
+    const ok=await request(action,record.rev);
     if(!ok)void request();
     return ok;
   }
-  return {data:record?.data,rev:record?.rev,busy,error,status,locked,run,refresh:()=>request(),pair:(s:string)=>request(undefined,s),user:currentUser!};
+  return {data:record?.data,rev:record?.rev,busy,error,status,locked,run,refresh:()=>request(),user:currentUser!};
 }
 type Controller=ReturnType<typeof useBook>;
 export function Shell({ctl,title,actions,children}:{ctl:Controller;title:string;actions?:ReactNode;children:ReactNode}){
-  const [code,set]=useState('');
   return <main className="duo"><div className="wrap">
     <header><h1>{title}</h1>{actions}</header>
     {!ctl.locked && <div className="line subtle"><span role="status">{ctl.status}</span><button onClick={ctl.refresh} disabled={ctl.busy}>↻ 重新整理</button></div>}
     {ctl.error&&<p className="alert" role="alert">{ctl.error}</p>}
-    {ctl.locked?<form className="panel" onSubmit={e=>{e.preventDefault();void ctl.pair(code.trim())}}>
-      <h2>兩人的私人空間</h2><p>請輸入共用配對碼。這支手機配對一次後，記帳和回報都能使用。</p>
-      <input type="password" aria-label="配對碼" placeholder="貼上配對碼" autoComplete="off" value={code} onChange={e=>set(e.target.value)} required/>
-      <button className="primary" disabled={ctl.busy}>配對</button>
-    </form>:ctl.data?children:<section className="panel">{ctl.status}</section>}
+    {ctl.locked?<section className="panel">
+      <h2>兩人的私人空間</h2><p>請使用新版 Android App 開啟記帳和回報。若已安裝，請完全關閉後重新開啟。</p>
+      <button className="primary" onClick={ctl.refresh}>重試</button>
+    </section>:ctl.data?children:<section className="panel">{ctl.status}</section>}
     </div><BottomNav/></main>
 }

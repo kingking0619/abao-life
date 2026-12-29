@@ -1,4 +1,5 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
 
 import { useUser } from "@/components/UserContext";
 
@@ -62,8 +63,8 @@ export default function UserSwitcher() {
       <div>
 
         {currentUser === "國王老師"
-          ? "👑 國王老師"
-          : "🧸 阿寶"}
+          ? <><Portrait name="國王老師"/> 國王老師</>
+          : <><Portrait name="阿寶"/> 阿寶</>}
 
       </div>
 

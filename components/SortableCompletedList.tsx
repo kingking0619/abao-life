@@ -1,4 +1,5 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
 import {saveList} from "@/lib/local-data";
 
 import {
@@ -40,8 +41,8 @@ type CompletedItem =
 function getIcon(name:string){
 
   return name === "國王老師"
-    ? "👑"
-    : "🧸";
+    ? <Portrait name="國王老師"/>
+    : <Portrait name="阿寶"/>;
 
 }
 

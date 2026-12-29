@@ -1,7 +1,6 @@
 export const users=['國王老師','阿寶'] as const;
 export type User=typeof users[number];
 export const other=(u:User)=>u===users[0]?users[1]:users[0];
-export const icon=(u:User)=>u===users[0]?'👑':'🧸';
 export const money=(n:number)=>'$'+n.toLocaleString('en-US');
 export function taipei(date=new Date()){
   return new Date(date.getTime()+8*3600000).toISOString().slice(0,16);

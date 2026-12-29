@@ -1,4 +1,5 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
 import Capacity from "@/components/Capacity";
 import {useList, SyncLine, Waiting} from "@/components/LocalLists";
 import UserSwitcher from "@/components/UserSwitcher";
@@ -12,8 +13,8 @@ import BottomNav from "@/components/BottomNav";
 function getIcon(name: string){
 
   return name === "國王老師"
-    ? "👑"
-    : "🧸";
+    ? <Portrait name="國王老師"/>
+    : <Portrait name="阿寶"/>;
 
 }
 
@@ -198,7 +199,7 @@ export default function HomePage() {
     <div className="rounded-2xl bg-[#fff5dc] p-4">
 
       <p>
-        👑 國王老師
+        <Portrait name="國王老師"/> 國王老師
       </p>
 
       <p className="mt-2 text-3xl font-bold">
@@ -211,7 +212,7 @@ export default function HomePage() {
     <div className="rounded-2xl bg-[#fff5dc] p-4">
 
       <p>
-        🧸 阿寶
+        <Portrait name="阿寶"/> 阿寶
       </p>
 
       <p className="mt-2 text-3xl font-bold">

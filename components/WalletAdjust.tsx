@@ -1,4 +1,5 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
 
 import { useState } from "react";
 
@@ -169,8 +170,8 @@ export default function WalletAdjust({
                   <span className="ml-1 font-bold">
 
                     {user === "國王老師"
-                      ? "👑 國王老師"
-                      : "🧸 阿寶"}
+                      ? <><Portrait name="國王老師"/> 國王老師</>
+                      : <><Portrait name="阿寶"/> 阿寶</>}
 
                   </span>
 

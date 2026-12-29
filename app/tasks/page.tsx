@@ -1,4 +1,5 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
 import {useList, SyncLine, Waiting} from "@/components/LocalLists";
 import SortableCompletedList from "@/components/SortableCompletedList";
 import BottomNav from "@/components/BottomNav";
@@ -38,8 +39,8 @@ function isExpired(date:string|null){
 function getIcon(name:string){
 
   return name === "國王老師"
-    ? "👑"
-    : "🧸";
+    ? <Portrait name="國王老師"/>
+    : <Portrait name="阿寶"/>;
 
 }
 

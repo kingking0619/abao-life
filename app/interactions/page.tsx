@@ -1,17 +1,18 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
 import Link from 'next/link';
 import {useEffect,useState} from 'react';
 import {DndContext,closestCenter,PointerSensor,KeyboardSensor,useSensor,useSensors} from '@dnd-kit/core';
 import {SortableContext,arrayMove,useSortable,sortableKeyboardCoordinates,verticalListSortingStrategy} from '@dnd-kit/sortable';
 import {CSS} from '@dnd-kit/utilities';
 import {Shell,useBook} from '@/components/Duo';
-import {icon,taipei,type Item,type Reports,type User} from '@/lib/duo';
+import {taipei,type Item,type Reports,type User} from '@/lib/duo';
 
 const local=(iso:string)=>taipei(new Date(iso)).replace('T',' ');
 type Drafts=Record<string,string>;
 function Chat({item,user}:{item:Item;user:User}){
   return item.replies.map((r,i)=><div key={i} className={'bubble'+(r.by===user?' mine':'')}>
-    <small>{icon(r.by)} {r.by} · {local(r.at)}</small>{r.text}
+    <small><Portrait name={r.by}/> {r.by} · {local(r.at)}</small>{r.text}
   </div>);
 }
 function Card({item,user,busy,draft,write,run}:{item:Item;user:User;busy:boolean;draft:string;write:(s:string)=>void;run:(a:unknown)=>Promise<boolean>}){

@@ -1,7 +1,8 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
 import {useEffect,useState,useRef} from "react";
 import {Shell,useBook} from "@/components/Duo";
-import {users,money,icon,other,split,calculate,direction,taipei,type User,type Expense,type Ledger,type Adjustment} from "@/lib/duo";
+import {users,money,other,split,calculate,direction,taipei,type User,type Expense,type Ledger,type Adjustment} from "@/lib/duo";
 
 const modes={self:'自己出',half:'平均分帳',custom:'自訂分帳'};
 function Changes({lines}:{lines:Adjustment[]}){
@@ -54,7 +55,7 @@ function Expenses({book,by,run,busy,rev}:{book:Ledger;by:User;run:(a:unknown)=>P
       </div>
       <div className="line"><b>{showBurden?'實際負擔':'實際付款'}</b>
         <button className="compact" onClick={()=>toggle(!showBurden)}>⇄ 看{showBurden?'付款':'負擔'}</button></div>
-      <div className="cols">{users.map((u,i)=><div key={u}>{icon(u)} {u}
+      <div className="cols">{users.map((u,i)=><div key={u}><Portrait name={u}/> {u}
         <div className="sum">{money((showBurden?result.burden:result.paid)[i])}</div>
         <small>應付{other(u)} {money(result.owed[i])}</small></div>)}</div>
       {range&&<p className="subtle">統計包含已結清的消費，結清只計入未付項目與歷史差額。</p>}
@@ -86,7 +87,7 @@ function Expenses({book,by,run,busy,rev}:{book:Ledger;by:User;run:(a:unknown)=>P
       <div className="line"><h2>{id?'編輯消費':'快速記帳'}</h2>{id&&<button type="button" onClick={()=>fill()}>取消編輯</button>}</div>
       {notice&&<p role="status" className="good rounded-xl p-2">{notice}</p>}
       {mismatch&&<p className="alert">清單已有變動，請重新選取要修改的消費。</p>}
-      <p>誰付的錢？</p><div className="cols">{users.map(u=><button type="button" key={u} aria-pressed={payer===u} className={payer===u?'chosen':''} onClick={()=>pick(u)}>{icon(u)} {u}</button>)}</div>
+      <p>誰付的錢？</p><div className="cols">{users.map(u=><button type="button" key={u} aria-pressed={payer===u} className={payer===u?'chosen':''} onClick={()=>pick(u)}><Portrait name={u}/> {u}</button>)}</div>
       <label>消費內容<input value={title} maxLength={120} placeholder="例如 晚餐、停車費" onChange={e=>{name(e.target.value);notify('')}} required/></label>
       <label>金額（NT$）<input inputMode="numeric" value={value} placeholder="0" onChange={e=>amount(e.target.value.replace(/\D/g,'').slice(0,9))} required/></label>
       <div className="modes">{(Object.keys(modes) as Expense['mode'][]).map(m=>
@@ -100,7 +101,7 @@ function Expenses({book,by,run,busy,rev}:{book:Ledger;by:User;run:(a:unknown)=>P
     <section className="panel"><h2>消費紀錄 · {result.rows.length}</h2>
       {!result.rows.length&&<p className="subtle">這段期間沒有消費。可切換區間查看已結清紀錄。</p>}
       {result.rows.map(e=><div className="row" key={e.id}>
-        <div className="line"><b>{icon(e.payer)} {e.title}</b><strong>{money(e.amount)}</strong></div>
+        <div className="line"><b><Portrait name={e.payer}/> {e.title}</b><strong>{money(e.amount)}</strong></div>
         <small>{e.at.replace('T',' ')} · {e.payer}付款 · {modes[e.mode]}</small>
         <div className="line"><small>{e.share?other(e.payer)+' 應付 '+money(e.share):'不分帳'}{result.previous.has(e.id)?' · 已結算':''}</small>
         <div><button className="bare" disabled={busy} onClick={()=>fill(e)}>編輯</button>

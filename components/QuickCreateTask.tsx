@@ -1,4 +1,5 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -220,8 +221,8 @@ export default function QuickCreateTask() {
           <span className="text-sm text-gray-400">
 
             {currentUser === "國王老師"
-              ? "👑"
-              : "🧸"}
+              ? <Portrait name="國王老師"/>
+              : <Portrait name="阿寶"/>}
 
             {" "}
 
@@ -297,7 +298,7 @@ export default function QuickCreateTask() {
             `}
           >
 
-            👑 國王老師
+            <Portrait name="國王老師"/> 國王老師
 
           </button>
 
@@ -322,7 +323,7 @@ export default function QuickCreateTask() {
             `}
           >
 
-            🧸 阿寶
+            <Portrait name="阿寶"/> 阿寶
 
           </button>
 

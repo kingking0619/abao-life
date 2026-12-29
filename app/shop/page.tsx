@@ -1,4 +1,5 @@
 "use client";
+import {Portrait} from "@/components/Portrait";
 import {useList, SyncLine, Waiting} from "@/components/LocalLists";
 
 
@@ -80,10 +81,10 @@ export default function ShopPage() {
               ? "載入中..."
               : currentUser ===
                 "國王老師"
-              ? "👑 國王老師"
+              ? <><Portrait name="國王老師"/> 國王老師</>
               : currentUser ===
                 "阿寶"
-              ? "🧸 阿寶"
+              ? <><Portrait name="阿寶"/> 阿寶</>
               : "尚未登入"}
 
           </p>
