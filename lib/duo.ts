@@ -65,7 +65,7 @@ export function applyAction(kind:string,state:any,by:User,a:any,now= new Date().
       const {payer,amount,mode,at}=a;
       if((a.id&&!e)||!users.includes(payer)||!Number.isSafeInteger(amount)||amount<1||amount>999999999 ||
         !['self','half','custom'].includes(mode)||typeof at!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)||
-        taipei(new Date(at+':00+08:00'))!==at)throw Error('格式錯誤');
+        at.slice(0,10)>taipei(new Date(now)).slice(0,10)||taipei(new Date(at+':00+08:00'))!==at)throw Error('格式錯誤');
       const share=mode==='self'?0:mode==='half'?split(amount,payer):a.share;
       if(!Number.isInteger(share)||share<0||share>amount)throw Error('分帳金額錯誤');
       const next={id:e?.id??crypto.randomUUID(),title:text(a.title,120),at,payer,amount,mode,share};

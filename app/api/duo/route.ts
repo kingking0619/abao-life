@@ -18,6 +18,7 @@ export async function POST(req:NextRequest){
   if(error||!current)return send({},503);
   if(current.error)return send({},401);
   if(!body.action) {
+    if(!body.code && body.known===current.rev) return new NextResponse(null,{status:204,headers:{'Cache-Control':'private,no-store'}});
     const res=send(current);
     if(body.code)res.cookies.set('duo_key',code,{httpOnly:true,secure:true,sameSite:'lax',path:'/api/duo',maxAge:31536000});
     return res;

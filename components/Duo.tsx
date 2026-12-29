@@ -44,7 +44,7 @@ export function useBook<T>(book:Book){
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),16000);
     try{
       const res=await fetch('/api/duo',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({book,by:currentUser,action,code,rev}),cache:'no-store',signal:controller.signal});
+        body:JSON.stringify({book,by:currentUser,action,code,rev,known:memory.get(book)?.rev}),cache:'no-store',signal:controller.signal});
       if(index!==seq.current)return false;
       if(res.status===401){
         memory.clear();setRecord(undefined);lock(true);note('');
@@ -53,7 +53,8 @@ export function useBook<T>(book:Book){
         warn(code?'配對碼不正確，請再試一次':'');return false;
       }
       if(!res.ok)throw Error(res.status===409?'另一支手機已更新，請確認最新內容再送出':res.status===422?'資料已異動或格式錯誤，請確認內容':'同步失敗，請再試一次');
-      const next:RecordSet<T>=await res.json();
+      const next:RecordSet<T>=res.status===204 ? memory.get(book) as RecordSet<T> : await res.json();
+      if(!next)throw Error('請重新整理');
       if(index!==seq.current)return false;
       memory.set(book,next);setRecord(old=>old?.rev===next.rev?old:next);
       lock(false);note('已同步 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Taipei'}));

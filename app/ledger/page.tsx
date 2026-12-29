@@ -36,8 +36,10 @@ function Expenses({book,by,run,busy,rev}:{book:Ledger;by:User;run:(a:unknown)=>P
   async function save(){
     if(!valid||mismatch)return;
     const at=time||taipei();
+    if(at.slice(0,10)>today){notify('消費日期不能晚於今天');return}
     if(await run({type:'expense',id,title,payer,amount:total,mode,share:due,at})){
       notify((id?'已修改 ':'已新增 ')+title+' · '+money(total));
+      if(at.slice(0,10)<from || at.slice(0,10)>to)choose([at.slice(0,10),at.slice(0,10)]);
       fill();
     }
   }
@@ -91,7 +93,7 @@ function Expenses({book,by,run,busy,rev}:{book:Ledger;by:User;run:(a:unknown)=>P
         <button type="button" key={m} className={mode===m?'chosen':''} onClick={()=>{select(m);if(m==='custom'&&!custom)share(String(split(total,payer)))}}>{modes[m]}</button>)}</div>
       {mode==='custom'&&<label>{other(payer)} 負擔金額<input inputMode="numeric" value={custom} onChange={e=>share(e.target.value.replace(/\D/g,'').slice(0,9))} required/></label>}
       {due>total?<p className="alert">分帳金額不能超過消費總額</p>:<p className="subtle">{payer} 負擔 {money(total-due)}　{other(payer)} 負擔 {money(due)}</p>}
-      <label>消費時間 · 台灣<input type="datetime-local" value={time||date} onChange={e=>when(e.target.value)} required/></label>
+      <label>消費時間 · 台灣<input type="datetime-local" max={today+"T23:59"} value={time||date} onChange={e=>when(e.target.value)} required/></label>
       <button className="primary" disabled={busy||!valid||mismatch}>{busy?'儲存中…':id?'儲存修改':'＋ 新增消費'}</button>
       </fieldset>
     </form>

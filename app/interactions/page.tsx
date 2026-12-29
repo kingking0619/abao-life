@@ -39,6 +39,7 @@ function Board({ctl}:{ctl:ReturnType<typeof useBook<Reports>>}){
   const {user,busy,run}=ctl;
   const key='duo.draft.v1.'+user;
   const [drafts,set]=useState<Drafts>(()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}});
+  const [replaceRev,setReplaceRev]=useState<number>();
   const [creating,show]=useState(false),[content,type]=useState(''),[msg,tell]=useState(''),[manual,copyText]=useState('');
   const [pending,order]=useState<Item[]|null>(null);
   const sensors=useSensors(useSensor(PointerSensor,{activationConstraint:{distance:5}}),
@@ -65,11 +66,12 @@ function Board({ctl}:{ctl:ReturnType<typeof useBook<Reports>>}){
   }
   return <>
     <div className="line"><h2>待處理 · {active.length}</h2>
-      <button className="compact" disabled={busy} onClick={()=>show(!creating)}>{creating?'收起':'＋ 發布新清單'}</button></div>
+      <button className="compact" disabled={busy} onClick={()=>{setReplaceRev(ctl.rev);show(!creating)}}>{creating?'收起':'＋ 發布新清單'}</button></div>
     {creating&&<section className="panel"><h2>發布新清單</h2>
       <textarea placeholder="一行一個主題" rows={6} maxLength={40000} value={content} disabled={busy} onChange={e=>type(e.target.value)}/>
       <p className="subtle">會替換未完成項目與對話，已完成區永久保留。</p>
-      <button className="primary" disabled={!content.trim()||busy} onClick={async()=>{
+      {replaceRev!==ctl.rev&&<p className="alert">清單剛有更新。請先收起並確認新內容後再覆蓋，輸入的文字會保留。</p>}
+      <button className="primary" disabled={!content.trim()||busy||replaceRev!==ctl.rev} onClick={async()=>{
         if(!confirm('確定覆蓋 '+active.length+' 個未完成主題？這些主題的聊天與未送出草稿也會刪除，無法復原。'))return;
         if(await run({type:'replace',content})){show(false);type('');save({});tell('已發布新清單')}
       }}>確認覆蓋並發布</button></section>}
